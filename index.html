@@ -4,6 +4,11 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<script>
+  document.documentElement.dataset.theme =
+    window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.market = "tw";
+</script>
 <link rel="icon" href="data:," />
 <title>酒田戰法</title>
 <meta property="og:title" content="酒田戰法" />
@@ -16,29 +21,48 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef1f5;
-    --ink:#161b24; --muted:#5b6575; --line:#dde3ea;
-    --up:#d92d20; --up-soft:#fdecea;
-    --down:#0a8a5f; --down-soft:#e6f4ee;
-    --wait:#b7791f; --wait-soft:#faf0dc;
-    --accent:#1d4ed8; --accent-soft:#e8eefc;
-    --chart-grid:#e7ecf2; --zone:rgba(29,78,216,.10);
-    --ma5:#2563eb; --ma10:#d97706; --ma20:#7c3aed;
+    --bg:#f6f6fa; --surface:#ffffff; --surface2:#eef0f7;
+    --ink:#262b3d; --muted:#5a6278; --line:#dde1ee;
+    --wait:#8a6414; --wait-soft:#faf0d2;
+    --accent:#3f5fb8; --accent-soft:#e6ebfb;
+    --chart-grid:#e6e9f2; --zone:rgba(125,155,224,.16);
+    --ma5:#4a6fd4; --ma10:#c97a1e; --ma20:#8a6fc9;
     --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -18px rgba(16,24,40,.35);
+    color-scheme:light;
   }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0d1117; --surface:#161c26; --surface2:#1d2532;
-      --ink:#eef2f7; --muted:#9aa7b8; --line:#2a3444;
-      --up:#ff6b5e; --up-soft:#3a201d;
-      --down:#2fbf8f; --down-soft:#123128;
-      --wait:#e5b85c; --wait-soft:#352b14;
-      --accent:#7aa7ff; --accent-soft:#1c2a47;
-      --chart-grid:#232d3d; --zone:rgba(122,167,255,.15);
-      --ma5:#7aa7ff; --ma10:#f2b04e; --ma20:#c4a7ff;
-      --shadow:none;
-    }
+  :root[data-theme="dark"]{
+    --bg:#171923; --surface:#202332; --surface2:#282c3f;
+    --ink:#eceef6; --muted:#a8aec2; --line:#363b52;
+    --wait:#ecc97a; --wait-soft:#38301c;
+    --accent:#a9bdf2; --accent-soft:#2a3352;
+    --chart-grid:#2c3049; --zone:rgba(169,189,242,.16);
+    --ma5:#8fabf0; --ma10:#f0b26a; --ma20:#bfa8ec;
+    --shadow:none;
+    color-scheme:dark;
   }
+  /* 漲跌色依市場習慣：台 紅漲綠跌／美 綠漲紅跌／日・韓 紅漲藍跌 */
+  :root[data-market="tw"], :root[data-market="jp"], :root[data-market="kr"]{
+    --up:#c23b4e; --up-candle:#dd5f72; --up-soft:#fbe7ea;
+  }
+  :root[data-market="tw"]{ --down:#17785c; --down-candle:#35a37f; --down-soft:#e2f2ea; }
+  :root[data-market="us"]{
+    --up:#17785c; --up-candle:#35a37f; --up-soft:#e2f2ea;
+    --down:#c23b4e; --down-candle:#dd5f72; --down-soft:#fbe7ea;
+  }
+  :root[data-market="jp"]{ --down:#1d6fa5; --down-candle:#4a97c4; --down-soft:#e1eff8; }
+  :root[data-market="kr"]{ --down:#2f4fb8; --down-candle:#5b7fe0; --down-soft:#e6ebfc; }
+  :root[data-theme="dark"][data-market="tw"],
+  :root[data-theme="dark"][data-market="jp"],
+  :root[data-theme="dark"][data-market="kr"]{
+    --up:#f092a2; --up-candle:#e57384; --up-soft:#3d2730;
+  }
+  :root[data-theme="dark"][data-market="tw"]{ --down:#6fd3ae; --down-candle:#3cb28c; --down-soft:#1e332b; }
+  :root[data-theme="dark"][data-market="us"]{
+    --up:#6fd3ae; --up-candle:#3cb28c; --up-soft:#1e332b;
+    --down:#f092a2; --down-candle:#e57384; --down-soft:#3d2730;
+  }
+  :root[data-theme="dark"][data-market="jp"]{ --down:#8fc7ec; --down-candle:#5ea3d4; --down-soft:#1f3040; }
+  :root[data-theme="dark"][data-market="kr"]{ --down:#a3b8f5; --down-candle:#718fe8; --down-soft:#262f4d; }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
@@ -53,36 +77,18 @@
   button{font:inherit;cursor:pointer;min-height:44px}
   a{color:inherit}
 
-  /* TOC */
-  .toc{
-    position:sticky;top:0;z-index:20;
-    background:color-mix(in srgb,var(--bg) 88%,transparent);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    border-bottom:1px solid var(--line);
-  }
-  .toc-in{max-width:1120px;margin:0 auto;padding:8px 20px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-  .toc-in::-webkit-scrollbar{display:none}
-  .toc a{
-    flex:0 0 auto;text-decoration:none;font-weight:700;font-size:15px;
-    padding:9px 14px;border-radius:999px;color:var(--muted);min-height:40px;
-    display:inline-flex;align-items:center;
-  }
-  .toc a:hover{color:var(--ink);background:var(--surface2)}
-  .toc a.cta{color:#fff;background:var(--ink)}
-  @media (prefers-color-scheme: dark){ .toc a.cta{color:#0d1117} }
-
   /* Hero */
   .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:44px 0 36px}
   .hero h1{font-size:clamp(34px,5.4vw,54px);font-weight:900;line-height:1.18;letter-spacing:.01em}
   .hero h1 .r{color:var(--up)} .hero h1 .g{color:var(--down)}
   .hero p.lede{font-size:18px;color:var(--muted);margin:16px 0 22px;max-width:30em}
   .legend{display:flex;flex-wrap:wrap;gap:10px}
-  .legend span{
+  .legend>span{
     display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;
     background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;
   }
   .sw{width:14px;height:20px;border-radius:3px;display:inline-block}
-  .sw.up{background:var(--up)} .sw.down{background:var(--down)} .sw.ctx{background:var(--muted);opacity:.35}
+  .sw.up{background:var(--up-candle)} .sw.down{background:var(--down-candle)} .sw.ctx{background:var(--muted);opacity:.35}
   .hero-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px 20px 14px}
   .hero-card h2{font-size:19px;margin-bottom:4px}
   .hero-card .sub{color:var(--muted);font-size:14px;margin:0 0 6px}
@@ -95,7 +101,7 @@
   .toggle button[aria-pressed="true"].t-down{border-color:var(--down);color:var(--down);background:var(--down-soft)}
 
   /* Sections */
-  section{padding-top:44px;scroll-margin-top:72px}
+  section{padding-top:44px;scroll-margin-top:76px}
   .sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
   .sec-head .no{font-family:"Noto Serif TC",serif;font-weight:900;font-size:30px;color:var(--accent)}
   .sec-head h2{font-size:clamp(24px,3.4vw,32px);font-weight:900}
@@ -202,7 +208,7 @@
     display:inline-block;vertical-align:2px;margin-left:6px;padding:2px 8px;border-radius:999px;
     background:var(--accent);color:#fff;font-family:"Noto Sans TC",sans-serif;font-size:11.5px;font-weight:900;
   }
-  @media (prefers-color-scheme: dark){ .tf-tag{color:#0d1117} }
+  :root[data-theme="dark"] .tf-tag{color:#0d1117}
   .tf-strip{background:var(--surface2);border-radius:10px;padding:3px 8px}
   .tf-row.pick .tf-strip{background:var(--surface)}
   .tf-strip svg{width:100%;height:42px;display:block}
@@ -319,7 +325,7 @@
   }
   .copy-btn{margin-top:10px;border:0;background:var(--ink);color:var(--bg);font-weight:900;
     border-radius:999px;padding:11px 24px;font-size:15px}
-  .calc-warn{color:var(--down);font-weight:700;font-size:14.5px;margin:10px 0 0}
+  .calc-warn{color:var(--wait);font-weight:700;font-size:14.5px;margin:10px 0 0}
 
   .family{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:20px;
     box-shadow:var(--shadow);overflow:hidden}
@@ -337,7 +343,7 @@
   .exit-card b{font-family:"Noto Serif TC",serif;font-size:17.5px;display:block;margin-bottom:3px}
   .exit-card p{margin:0;color:var(--muted);font-size:14px}
   .verdict-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
-  .verdict-strip div{border-radius:14px;padding:12px 14px;font-size:14px;color:var(--muted)}
+  .verdict-strip>div{border-radius:14px;padding:12px 14px;font-size:14px;color:var(--muted)}
   .verdict-strip b{display:block;font-size:16px;color:var(--ink)}
   .verdict-strip .v-go{background:var(--accent-soft)} .verdict-strip .v-wait{background:var(--wait-soft)}
   .verdict-strip .v-no{background:var(--down-soft)} .verdict-strip .v-out{background:var(--up-soft)}
@@ -447,8 +453,8 @@
   @media (max-width:680px){ .ladder{padding:14px 12px} .ladder-grid{gap:8px} .ladder-t{font-size:14.5px} .ladder-d{font-size:12px} }
 
   /* SVG candles */
-  .c-up{fill:var(--up)} .c-down{fill:var(--down)}
-  .w-up{stroke:var(--up)} .w-down{stroke:var(--down)}
+  .c-up{fill:var(--up-candle)} .c-down{fill:var(--down-candle)}
+  .w-up{stroke:var(--up-candle)} .w-down{stroke:var(--down-candle)}
   .ctx{opacity:.26}
   .grid-line{stroke:var(--chart-grid);stroke-width:1}
   .neck{stroke:var(--accent);stroke-width:1.6;stroke-dasharray:6 5;opacity:.75}
@@ -505,7 +511,7 @@
   .case-legend .l5{background:var(--ma5)} .case-legend .l10{background:var(--ma10)} .case-legend .l20{background:var(--ma20)}
   .ma5{stroke:var(--ma5)} .ma10{stroke:var(--ma10)} .ma20{stroke:var(--ma20)}
   .ma-line{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;opacity:.9}
-  .vol-up{fill:var(--up);opacity:.45} .vol-down{fill:var(--down);opacity:.45}
+  .vol-up{fill:var(--up-candle);opacity:.5} .vol-down{fill:var(--down-candle);opacity:.5}
   .zone{fill:var(--zone)}
   .level-line{stroke:var(--accent);stroke-width:1.6;stroke-dasharray:6 5;opacity:.8}
   .level-text{fill:var(--accent);font-size:13px;font-weight:700;font-family:"Noto Sans TC",sans-serif}
@@ -521,10 +527,6 @@
     .glossary{grid-template-columns:repeat(2,1fr)}
   }
   @media (max-width:680px){
-    .toc-in{padding:8px 10px;gap:4px;overflow-x:visible;display:grid;grid-template-columns:repeat(5,1fr)}
-    .toc a{font-size:13.5px;padding:8px 2px;justify-content:center;min-height:38px}
-    section{scroll-margin-top:112px}
-    .card{scroll-margin-top:118px}
     .wrap{padding:0 16px 64px}
     .hero{grid-template-columns:1fr;gap:24px;padding-top:30px}
     .route{grid-template-columns:repeat(2,1fr)}
@@ -541,83 +543,520 @@
     .quiz{padding:18px 14px}
     .quiz-btns button{font-size:16px}
   }
+
+  /* Two-part structure; colour is semantic only:
+     rose = up / target above, mint = down / stop below,
+     periwinkle = entry / confirmation, butter = wait / warning. */
+  .part{margin-top:56px;padding-top:28px;border-top:2px solid var(--line);scroll-margin-top:64px}
+  .part h2{font-size:clamp(26px,3.6vw,34px);font-weight:900}
+  .part p{color:var(--muted);font-size:16px;margin:6px 0 0}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;font-weight:900;font-size:15.5px}
+  .flow span.step{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 16px}
+  .flow .arr{color:var(--muted)}
+  section{padding-top:40px}
+  .sec-head{margin-bottom:4px}
+  .sec-sub{max-width:46em}
+  .note{background:var(--accent-soft);border-radius:14px;padding:14px 18px;margin-top:16px;font-size:16px}
+  .note b{font-weight:900}
+  .formula{background:var(--surface);border:1px solid var(--line);color:var(--ink);box-shadow:var(--shadow)}
+  .formula .note{background:none;padding:0;margin:0}
+  .callout{background:var(--accent-soft);color:var(--ink)}
+  .callout span{opacity:.75}
+  .r-chip .act{color:var(--muted)}
+  .r-chip.good{background:var(--accent-soft);border-color:transparent}
+  .r-chip.good .act{color:var(--accent)}
+  .method-tabs button[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+  .method-tabs button[aria-selected="true"] .ds{color:var(--muted);opacity:1}
+  .filters button[aria-pressed="true"],.quiz-mode button[aria-pressed="true"]{
+    background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+  .copy-btn,.next-btn{background:var(--accent);color:#fff}
+  :root[data-theme="dark"] .copy-btn,:root[data-theme="dark"] .next-btn{color:#171923}
+  .buy-foot,.is-buy .buy-foot,.is-wait .buy-foot{background:var(--surface2)}
+  .limit-card .do{background:var(--surface2)}
+  .exit-card{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+  .verdict-strip div{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+  .verdict-strip .v-go,.verdict-strip .v-wait,.verdict-strip .v-no,.verdict-strip .v-out{background:var(--surface)}
+  /* three prices: one diagram, three definitions */
+  .three-price{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:center;
+    background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px}
+  .tp-row{display:flex;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+  .tp-row:first-child{border-top:0;padding-top:2px}
+  .tp-dot{flex:0 0 auto;width:14px;height:14px;border-radius:50%;margin-top:6px}
+  .tp-dot.entry{background:var(--accent)} .tp-dot.neutral{background:var(--muted);opacity:.45} .tp-dot.stop{background:var(--down-candle)} .tp-dot.target{background:var(--up-candle)}
+  .tp-row b{font-size:17px}
+  .tp-row p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+  .lv-entry{stroke:var(--accent)} .lv-stop{stroke:var(--down-candle)}
+  .lv-target{stroke:var(--up-candle)} .lv-neutral{stroke:var(--muted)}
+  .lv-text{font-size:14px;font-weight:900;font-family:"Noto Sans TC",sans-serif}
+  .lv-text.entry{fill:var(--accent)} .lv-text.stop{fill:var(--down)}
+  .lv-text.target{fill:var(--up)} .lv-text.neutral{fill:var(--muted)}
+  /* pattern families: one diagram at a time */
+  .family-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+  .family-tabs button{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);
+    border-radius:999px;padding:9px 18px;font-weight:900;font-size:15.5px}
+  .family-tabs button[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .family-panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);padding:20px}
+  .family-main{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:center}
+  .family-name{font-family:"Noto Serif TC",serif;font-weight:900;font-size:24px;margin-bottom:2px}
+  .family-eg{color:var(--muted);font-size:14px;margin:0 0 8px}
+  /* signal filters as cards */
+  .filter-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:12px;margin-top:16px}
+  .filter-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:15px 16px;box-shadow:var(--shadow)}
+  .filter-card .fname{font-family:"Noto Serif TC",serif;font-weight:900;font-size:17.5px;margin-bottom:8px}
+  .filter-card .veto{display:inline-block;font-size:12px;font-weight:900;border-radius:999px;
+    padding:2px 9px;color:var(--down);background:var(--down-soft);vertical-align:2px;margin-left:6px;
+    font-family:"Noto Sans TC",sans-serif}
+  .filter-card p{margin:0 0 6px;color:var(--muted);font-size:14px;padding-left:22px;position:relative}
+  .filter-card p b{color:var(--ink)}
+  .filter-card p::before{position:absolute;left:0;top:0;font-weight:900}
+  .filter-card p.ok::before{content:"✓";color:var(--accent)}
+  .filter-card p.no::before{content:"✕";color:var(--wait)}
+  @media (max-width:900px){
+    .three-price,.family-main{grid-template-columns:1fr}
+  }
+  @media (max-width:680px){
+    .part{margin-top:44px}
+    .three-price,.family-panel{padding:16px 14px}
+  }
+
+  /* Glossary diagrams + term popups */
+  .glossary .g-chart{background:var(--surface2);border-radius:12px;padding:8px 6px 2px;margin-bottom:10px}
+  .glossary .g-chart svg{width:100%;height:auto;display:block}
+  .g-hl{fill:none;stroke:var(--accent);stroke-width:2.6}
+  .g-zone{fill:var(--zone)}
+  .g-dash{stroke:var(--accent);stroke-width:1.8;stroke-dasharray:6 5}
+  .g-label{fill:var(--accent);font-size:13px;font-weight:900;font-family:"Noto Sans TC",sans-serif}
+  .g-label.mut{fill:var(--muted);font-weight:700}
+  .term{
+    border-bottom:1.5px dotted var(--accent);cursor:help;border-radius:2px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .term:hover,.term:focus-visible{background:var(--accent-soft);outline:none}
+  .term-pop{
+    position:fixed;z-index:60;width:min(300px,calc(100vw - 24px));
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 12px 36px -12px rgba(16,24,40,.45);padding:14px 16px 12px;
+    opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .14s,transform .14s;
+  }
+  .term-pop.show{opacity:1;pointer-events:auto;transform:none}
+  .term-pop .tp-title{font-family:"Noto Serif TC",serif;font-weight:900;font-size:18px}
+  .term-pop .tp-chart{background:var(--surface2);border-radius:12px;padding:8px 6px 2px;margin:8px 0}
+  .term-pop .tp-chart svg{width:100%;height:auto;display:block}
+  .term-pop .tp-desc{color:var(--muted);font-size:14px;margin:0}
+  @media (prefers-reduced-motion: reduce){ .term-pop{transition:none} }
+
+  /* Atlas: contrast groups stay together at any width */
+  .pair-group{
+    background:var(--surface2);border-radius:20px;padding:14px;margin-bottom:16px;
+  }
+  .pair-label{
+    display:flex;align-items:center;gap:10px;font-weight:900;font-size:14.5px;
+    color:var(--muted);margin:0 4px 12px;
+  }
+  .pair-label::after{content:"";flex:1;height:1px;background:var(--line)}
+  .pair-label .vs{color:var(--accent)}
+  .group-cards{display:grid;gap:14px;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr))}
+  .group-cards .card{box-shadow:none}
+  .group-cards .card .chart{max-width:400px;margin:0 auto}
+  @media (max-width:680px){
+    .pair-group{padding:10px;border-radius:16px}
+    .group-cards{grid-template-columns:1fr}
+  }
+  /* chart labels sit in a reserved gutter; halo as backstop */
+  .level-text{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+
+  /* Top bar: two parts + current chapter + display options, one row */
+  .bar{
+    position:sticky;top:0;z-index:40;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .bar-in{
+    max-width:1120px;margin:0 auto;padding:8px 20px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .seg{
+    display:flex;flex:0 0 auto;gap:2px;padding:3px;
+    background:var(--surface2);border:1px solid var(--line);border-radius:999px;
+  }
+  .seg a{
+    text-decoration:none;font-weight:900;font-size:15px;color:var(--muted);
+    padding:7px 16px;border-radius:999px;min-height:38px;
+    display:inline-flex;align-items:center;white-space:nowrap;
+  }
+  .seg a[aria-current="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+  .seg .short{display:none}
+  .bar-btn{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;min-height:44px;
+    white-space:nowrap;
+  }
+  .bar-btn:hover{border-color:var(--muted)}
+  .bar-btn .chev{color:var(--muted);font-size:12px;transition:transform .15s}
+  .bar-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .bar-spacer{flex:1}
+  .bar-btn.icon{padding:8px 11px}
+  .bar-btn svg{width:19px;height:19px;display:block}
+  .bar-btn .sw-pair{display:inline-flex;gap:3px}
+  .bar-btn .sw-pair i{width:9px;height:16px;border-radius:2.5px;display:block}
+  .bar-btn .sw-pair .u{background:var(--up-candle)}
+  .bar-btn .sw-pair .d{background:var(--down-candle)}
+  .pop{
+    position:absolute;top:calc(100% + 8px);z-index:50;
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 16px 40px -16px rgba(16,24,40,.4);padding:10px;
+    display:none;
+  }
+  .pop.show{display:block}
+  .pop-wrap{position:relative;flex:0 0 auto}
+  .pop-wrap.chap{flex:0 0 auto}
+  #chapterBtn .cur{max-width:9em}
+  #chapterBtn .cur{overflow:hidden;text-overflow:ellipsis}
+  #chapterPop{left:0;width:min(420px,calc(100vw - 24px));padding:14px 16px}
+  .pop h3{font-size:13px;font-weight:900;color:var(--muted);margin:10px 2px 6px}
+  .pop h3:first-child{margin-top:2px}
+  .pop .links{display:flex;flex-wrap:wrap;gap:6px}
+  .pop .links a{
+    text-decoration:none;font-weight:700;font-size:15px;color:var(--ink);
+    background:var(--surface2);border-radius:999px;padding:8px 14px;min-height:40px;
+    display:inline-flex;align-items:center;
+  }
+  .pop .links a[aria-current="true"]{background:var(--accent-soft);color:var(--accent)}
+  #marketPop{right:0;width:min(280px,calc(100vw - 24px))}
+  .market-opt{
+    display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+    border:0;background:none;color:var(--ink);border-radius:12px;
+    padding:10px 12px;font-size:15.5px;min-height:48px;
+  }
+  .market-opt:hover{background:var(--surface2)}
+  .market-opt .sw-pair{display:inline-flex;gap:3px;flex:0 0 auto}
+  .market-opt .sw-pair i{width:10px;height:18px;border-radius:3px;display:block}
+  .market-opt b{font-weight:900}
+  .market-opt span{color:var(--muted);font-size:13.5px}
+  .market-opt .tick{margin-left:auto;color:var(--accent);font-weight:900;visibility:hidden}
+  .market-opt[aria-checked="true"] .tick{visibility:visible}
+  @media (max-width:680px){
+    .bar-in{padding:7px 12px;gap:7px}
+    .seg a{padding:7px 12px;font-size:14.5px}
+    .seg .full{display:none}
+    .seg .short{display:inline}
+    .bar-btn{padding:8px 11px;font-size:14.5px}
+    #marketBtn .mname{display:none}
+    #chapterPop{position:fixed;left:12px;right:12px;top:66px;width:auto}
+  }
+
+  /* Pages: 教學 / 實務 are separate pages switched from the top bar */
+  .page[hidden]{display:none}
+  #pagePractice .part{margin-top:0;border-top:0;padding-top:30px}
+  .seg a{min-height:42px}
+  #chapterBtn{min-width:104px;justify-content:space-between}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .pop .links a{min-height:44px}
+  @media (max-width:520px){
+    #chapterBtn{min-width:88px}
+    #chapterCur{max-width:4.4em}
+    .bar-btn{padding:8px 10px}
+  }
+  @media (max-width:400px){
+    .glossary{grid-template-columns:1fr}
+    .calc-fields{grid-template-columns:1fr}
+  }
+
+  /* Quiz: compact, fixed-height feedback so answering never shifts layout */
+  .quiz{max-width:580px;padding:18px 20px 12px}
+  .quiz-head{gap:6px 12px}
+  .quiz-head .q{display:inline-flex;align-items:center;gap:8px;font-size:19px}
+  .review-tag{
+    font-family:"Noto Sans TC",sans-serif;font-size:12px;font-weight:900;
+    color:var(--wait);background:var(--wait-soft);border-radius:999px;padding:3px 9px;
+  }
+  .score{font-size:14px;white-space:nowrap}
+  .quiz-chart{margin:4px auto 0}
+  #quiz .quiz-chart{max-width:min(380px,100%,64vh);max-width:min(380px,100%,64dvh)}
+  #drill .quiz-chart{max-width:min(540px,100%,84vh);max-width:min(540px,100%,84dvh)}
+  .quiz .chart{max-width:100%;margin:0}
+  .case-legend{margin-top:4px;font-size:12.5px;gap:6px 14px}
+  .quiz-where{margin:4px 0 10px;font-size:13.5px}
+  .quiz-btns{gap:8px}
+  .quiz-btns button{padding:11px 6px;font-size:16.5px;min-height:50px;position:relative}
+  .quiz-btns button:disabled{opacity:.38}
+  .quiz-btns button.correct,.quiz-btns button.wrong{opacity:1;color:var(--ink);text-decoration:none}
+  .quiz-btns button.correct{border:2px solid var(--accent);background:var(--accent-soft)}
+  .quiz-btns button.wrong{border:2px solid var(--wait);background:var(--wait-soft)}
+  .quiz-btns button.correct::after,.quiz-btns button.wrong::after{
+    position:absolute;right:10px;top:50%;transform:translateY(-50%);
+    font-size:17px;font-weight:900;
+  }
+  .quiz-btns button.correct::after{content:"✓";color:var(--accent)}
+  .quiz-btns button.wrong::after{content:"✕";color:var(--wait)}
+  .quiz-feedback{
+    display:flex;gap:12px;align-items:flex-start;text-align:left;
+    min-height:82px;margin-top:12px;padding:12px 14px;border-radius:14px;
+    border:1.5px solid transparent;
+  }
+  .quiz-feedback.ok{background:var(--accent-soft);border-color:var(--accent)}
+  .quiz-feedback.bad{background:var(--wait-soft);border-color:var(--wait)}
+  .fb-icon{
+    flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;opacity:0;
+  }
+  .fb-icon svg{width:19px;height:19px;display:block}
+  .quiz-feedback.ok .fb-icon{opacity:1;background:var(--accent);color:var(--bg)}
+  .quiz-feedback.bad .fb-icon{opacity:1;background:var(--wait);color:var(--bg)}
+  .quiz-feedback .verdict{font-size:18.5px;line-height:1.35}
+  .quiz-feedback.ok .verdict{color:var(--accent)}
+  .quiz-feedback.bad .verdict{color:var(--wait)}
+  .quiz-feedback .detail{font-size:14.5px;margin-top:2px}
+  .next-btn{display:block;visibility:hidden;margin:10px auto 0;padding:11px 30px;min-height:48px}
+  .next-btn.show{visibility:visible}
+  .quiz-foot{display:flex;justify-content:space-between;align-items:center;margin-top:2px}
+  .quiz-keys{color:var(--muted);font-size:12.5px}
+  .quiz-reset{
+    background:none;border:0;color:var(--muted);font-size:12.5px;font-weight:700;
+    min-height:36px;padding:4px 6px;text-decoration:underline;text-underline-offset:3px;
+  }
+  @media (hover:none){
+    .quiz-keys{display:none}
+    .quiz-foot{justify-content:flex-end}
+  }
+  @media (max-width:680px){
+    .quiz{padding:16px 14px 10px}
+    .quiz-feedback{min-height:92px;padding:11px 12px}
+    .quiz-btns button{font-size:16px}
+    .quiz-btns button.correct::after,.quiz-btns button.wrong::after{right:7px;font-size:15px}
+  }
+
+  /* Annotated diagrams: numbered badges tie each sentence to a candle,
+     brackets show how a measured target is derived. */
+  .anno-chart{background:var(--surface2);border-radius:16px;padding:12px 10px 6px}
+  .anno-chart svg{width:100%;height:auto;display:block}
+  .chart-note{color:var(--muted);font-size:13px;margin:8px 2px 0}
+  .badge-num{fill:var(--accent)}
+  .badge-num.wait{fill:var(--wait)}
+  .badge-num.stop{fill:var(--down-candle)}
+  .badge-num.target{fill:var(--up-candle)}
+  .badge-num-text{fill:#fff;font-size:15px;font-weight:900;font-family:"Noto Sans TC",sans-serif}
+  :root[data-theme="dark"] .badge-num-text{fill:#171923}
+  .mark-pill{fill:var(--accent)}
+  .mark-pill.wait{fill:var(--wait)}
+  .mark-pill.stop{fill:var(--down-candle)}
+  .mark-pill.target{fill:var(--up-candle)}
+  .mark-pill-text{fill:#fff;font-size:14.5px;font-weight:900;font-family:"Noto Sans TC",sans-serif}
+  :root[data-theme="dark"] .mark-pill-text{fill:#171923}
+  .anno-label{fill:var(--ink);font-size:15px;font-weight:700;font-family:"Noto Sans TC",sans-serif;
+    paint-order:stroke;stroke:var(--surface2);stroke-width:4px;stroke-linejoin:round}
+  .anno-label.mut{fill:var(--muted);font-size:13.5px}
+  .anno-label.entry{fill:var(--accent)} .anno-label.stop{fill:var(--down)}
+  .anno-label.target{fill:var(--up)} .anno-label.wait{fill:var(--wait)}
+  .bracket{stroke:var(--muted);stroke-width:2;fill:none}
+  .bracket.target{stroke:var(--up-candle)}
+  .bracket-label{fill:var(--muted);font-size:14px;font-weight:900;font-family:"Noto Sans TC",sans-serif}
+  .bracket-label.target{fill:var(--up)}
+  .zone-label{fill:var(--muted);font-size:14px;font-weight:900;font-family:"Noto Sans TC",sans-serif}
+  .lv-candidate{stroke:var(--muted);opacity:.65}
+  .lv-text.candidate{fill:var(--muted);font-weight:700}
+  .ghost-body{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:5 4}
+  .ghost-wick{stroke:var(--muted);stroke-width:2;stroke-dasharray:4 4}
+  .step-line{fill:none;stroke-width:2.4;stroke-dasharray:7 5}
+  .family-main{grid-template-columns:1.28fr .72fr;align-items:start}
+  .family-rows .tp-row p{font-size:15px}
+  .family-r{margin-top:14px;background:var(--surface2);border-radius:12px;padding:11px 14px;
+    font-size:14.5px;color:var(--muted)}
+  .family-r b{color:var(--ink)}
+  .exit-grid{grid-template-columns:repeat(2,1fr)}
+  .exit-card .anno-chart{margin:10px 0}
+  .exit-card p{font-size:15px}
+  .verdict-strip{grid-template-columns:repeat(2,1fr)}
+  .verdict-strip .anno-chart{margin:10px 0}
+  .verdict-strip>div{font-size:15px}
+  @media (max-width:900px){
+    .family-main{grid-template-columns:1fr}
+  }
+  @media (max-width:680px){
+    .exit-grid,.verdict-strip{grid-template-columns:1fr}
+  }
 </style>
 </head>
 <body>
 
-<nav class="toc" aria-label="目錄">
-  <div class="toc-in">
-    <a href="#decision">三價決策</a>
-    <a href="#signal">訊號純淨</a>
-    <a href="#limits">適用邊界</a>
-    <a href="#five">五法展開</a>
-    <a href="#position">位置判讀</a>
-    <a href="#buy">買點對照</a>
-    <a href="#atlas">型態圖鑑</a>
-    <a href="#confirm">確認失效</a>
-    <a href="#quiz" class="cta">實務練習</a>
+<nav class="bar" aria-label="目錄與顯示選項">
+  <div class="bar-in">
+    <div class="seg" role="group" aria-label="兩大部分">
+      <a href="#teach" id="segPart1" aria-current="true"><span class="full">教學與習題</span><span class="short">教學</span></a>
+      <a href="#practice" id="segPart2" aria-current="false"><span class="full">實務演練</span><span class="short">實務</span></a>
+    </div>
+    <div class="pop-wrap chap">
+      <button type="button" class="bar-btn" id="chapterBtn" aria-haspopup="true" aria-expanded="false">
+        <span class="cur" id="chapterCur">五法</span><span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="pop" id="chapterPop" role="menu" aria-label="章節">
+        <h3>教學與習題</h3>
+        <div class="links">
+          <a href="#five" data-sec="five">五法</a><a href="#position" data-sec="position">位置</a><a href="#atlas" data-sec="atlas">圖鑑</a><a href="#confirm" data-sec="confirm">確認與失效</a><a href="#quiz" data-sec="quiz">習題</a>
+        </div>
+        <h3>實務演練</h3>
+        <div class="links">
+          <a href="#decision" data-sec="decision">三價</a><a href="#buy" data-sec="buy">買點選擇</a><a href="#signal" data-sec="signal">訊號篩選</a><a href="#timeframes" data-sec="timeframes">週期</a><a href="#limits" data-sec="limits">適用邊界</a><a href="#drill" data-sec="drill">演練題</a>
+        </div>
+      </div>
+    </div>
+    <div class="bar-spacer"></div>
+    <div class="pop-wrap">
+      <button type="button" class="bar-btn" id="marketBtn" aria-haspopup="true" aria-expanded="false" aria-label="漲跌顏色：台股">
+        <span class="sw-pair" aria-hidden="true"><i class="u"></i><i class="d"></i></span><span class="mname" id="marketName">台股</span><span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="pop" id="marketPop" role="menu" aria-label="漲跌顏色">
+        <button type="button" class="market-opt" data-market="tw" role="menuitemradio" aria-checked="true">
+          <span class="sw-pair" aria-hidden="true"><i style="background:#dd5f72"></i><i style="background:#35a37f"></i></span><b>台股</b><span>紅漲綠跌</span><span class="tick" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="market-opt" data-market="us" role="menuitemradio" aria-checked="false">
+          <span class="sw-pair" aria-hidden="true"><i style="background:#35a37f"></i><i style="background:#dd5f72"></i></span><b>美股</b><span>綠漲紅跌</span><span class="tick" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="market-opt" data-market="jp" role="menuitemradio" aria-checked="false">
+          <span class="sw-pair" aria-hidden="true"><i style="background:#dd5f72"></i><i style="background:#4a97c4"></i></span><b>日股</b><span>紅漲藍跌</span><span class="tick" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="market-opt" data-market="kr" role="menuitemradio" aria-checked="false">
+          <span class="sw-pair" aria-hidden="true"><i style="background:#dd5f72"></i><i style="background:#5b7fe0"></i></span><b>韓股</b><span>紅漲藍跌</span><span class="tick" aria-hidden="true">✓</span>
+        </button>
+      </div>
+    </div>
+    <button type="button" class="bar-btn icon" id="themeBtn" aria-label="切換深色模式" aria-pressed="false">
+      <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
   </div>
 </nav>
 
 <div class="wrap">
 
-  <!-- Hero / one candle -->
+<div class="page" id="pageTeach">
   <div class="hero" id="one">
     <div>
-      <h1>型態只回答一件事：<br>現在值不值得冒險。</h1>
-      <p class="lede">酒田五法傳為 18 世紀酒田米商本間宗久一脈的相場心得；現行 K 線圖形與多數型態名稱，是後世日本蠟燭圖傳統整理、再經 Steve Nison 介紹到西方。實戰用法不是背 50 個長相，而是每張圖先定三個價——<b>觸發、失效、目標</b>——算得出賺賠比才進場，算不出就放棄。<span class="r">紅漲</span>、<span class="g">綠跌</span>。</p>
+      <h1>酒田戰法</h1>
+      <p class="lede">酒田戰法源自 18 世紀日本酒田米商本間宗久一脈的相場心得，後來由 Steve Nison 介紹到西方。先在「教學」認型態，再到「實務」練進出場。</p>
       <div class="legend">
-        <span><i class="sw up"></i>紅 K ＝ 收盤比開盤高</span>
-        <span><i class="sw down"></i>綠 K ＝ 收盤比開盤低</span>
+        <span><i class="sw up"></i><span id="legendUp">紅 K ＝ 收盤比開盤高</span></span>
+        <span><i class="sw down"></i><span id="legendDown">綠 K ＝ 收盤比開盤低</span></span>
         <span><i class="sw ctx"></i>淡色 ＝ 前面的走勢</span>
-      </div>
-      <div class="route" aria-label="判讀順序">
-        <div><b><i>1</i>位置</b><span>高檔、低檔，還是盤整中間？</span></div>
-        <div><b><i>2</i>觸發價</b><span>收盤站上哪裡，才算確認？</span></div>
-        <div><b><i>3</i>失效價</b><span>跌破哪裡，證明我看錯？</span></div>
-        <div><b><i>4</i>目標與 R</b><span>到最近壓力，賺賠比夠嗎？</span></div>
-      </div>
-      <div class="src-legend" aria-label="內容來源分層">
-        <span><span class="src-tag core" style="margin:0">理論本體</span> 酒田五法與日本蠟燭圖傳統型態</span>
-        <span><span class="src-tag sup" style="margin:0">實戰補充</span> 三價、R、訊號純淨度、均線、成交量、台股規則——非酒田戰法</span>
       </div>
     </div>
     <div class="hero-card">
-      <h2>先看懂一根 K 線</h2>
-      <p class="sub">一根 K 線，就是一天的四個價格。</p>
+      <h2>一根 K 線</h2>
+      <p class="sub">一天的四個價格：開盤、最高、最低、收盤。</p>
       <div id="annoChart" role="img" aria-label="K 線構造圖：上影線、實體、下影線，以及最高、開盤、收盤、最低價的位置"></div>
-      <div class="toggle" role="group" aria-label="切換紅 K 或綠 K">
+      <div class="toggle" role="group" id="annoToggle" aria-label="切換紅 K 或綠 K">
         <button type="button" class="t-up" id="btnUp" aria-pressed="true">紅 K（漲）</button>
         <button type="button" class="t-down" id="btnDown" aria-pressed="false">綠 K（跌）</button>
       </div>
     </div>
   </div>
 
-  <!-- Decision layer -->
-  <section id="decision">
-    <div class="sec-head"><span class="no">決</span><h2>先定三個價，再談看漲看跌</h2><span class="src-tag sup">實戰補充・非酒田戰法</span></div>
-    <p class="sec-sub">「看漲」不是結論，能執行的計畫才是。型態的用途，是幫你找出這三個價。三價、R、期望值與部位計算是現代風險管理，不是酒田五法本身——本頁一律標示分開，不混為一談。</p>
-    <div class="price-grid">
-      <div class="price-card">
-        <span class="tag entry">① 觸發價＝進場</span>
-        <div class="big">收盤站上確認線，才進</div>
-        <p>晨星看影線高點、突破看頸線、回檔看止跌長紅高點。盤中衝過去不算，<b>收盤</b>站上才算。</p>
+<section id="five">
+    <div class="sec-head"><h2>五法</h2></div>
+    <p class="sec-sub">三山、三川、三空、三兵、三法。點一招，看它的長相、變形、確認與失效。</p>
+    <div class="method-tabs" id="methodTabs" role="tablist" aria-label="五大戰法"></div>
+    <div class="method-panel" id="methodPanel" role="tabpanel"></div>
+  </section>
+
+<section id="position">
+    <div class="sec-head"><h2>位置</h2></div>
+    <p class="sec-sub">同一根 K 線出現在不同位置，意思不同。先看位置，再認型態。點有底線的術語可以看圖解。</p>
+    <div class="glossary">
+      <div>
+        <div class="g-chart" data-diagram="body" role="img" aria-label="實體圖例：紅 K 開盤到收盤的粗柱"></div>
+        <b>實體</b><span>開盤價到收盤價之間的粗柱。實體越長，這一天的方向越明確。</span>
       </div>
-      <div class="price-card">
-        <span class="tag stop">② 失效價＝停損</span>
-        <div class="big">跌破型態低點，就走</div>
-        <p>星的低點、頸線、回檔低點——型態被推翻的位置。進場價減失效價，就是這筆的風險，記作 <b>1R</b>。</p>
+      <div>
+        <div class="g-chart" data-diagram="wick" role="img" aria-label="影線圖例：實體上下伸出的細線"></div>
+        <b>影線</b><span>價格衝過去又被打回來的範圍。影線越長，打回來的力道越大。</span>
       </div>
-      <div class="price-card">
-        <span class="tag target">③ 目標價＝出場參考</span>
-        <div class="big">最近的壓力，先到先減</div>
-        <p>前高、頸線、長均線（60／120MA）、整理區高度投影，取<b>最近</b>的一個。沒有壓力可量測，就沒有目標。</p>
+      <div>
+        <div class="g-chart" data-diagram="gap" role="img" aria-label="跳空圖例：兩根 K 之間完全沒碰到的缺口"></div>
+        <b>跳空（窗）</b><span>今天的最低價比昨天的最高價還高，或反過來。中間這段價格完全沒有成交，叫缺口。</span>
+      </div>
+      <div>
+        <div class="g-chart" data-diagram="neck" role="img" aria-label="頸線圖例：三山下方兩次回檔低點連成的虛線"></div>
+        <b>頸線</b><span>型態的分界線。收盤站上頸線或跌破頸線，方向才算確定。</span>
+      </div>
+    </div>
+    <h3 class="subhead">同一根長下影，三種意思</h3>
+    <div class="position-grid" id="positionGrid"></div>
+    <h3 class="subhead">放進趨勢裡讀</h3>
+    <div class="context-grid" id="contextGrid"></div>
+  </section>
+
+<section id="atlas">
+    <div class="sec-head"><h2>型態圖鑑</h2></div>
+    <p class="sec-sub">50 個型態分成對照組：鏡像、強弱、未完成版放在一起看。</p>
+    <div class="filters" role="group" aria-label="依訊號篩選">
+      <button type="button" data-filter="all" aria-pressed="true">全部</button>
+      <button type="button" data-filter="up" aria-pressed="false">▲ 看漲</button>
+      <button type="button" data-filter="down" aria-pressed="false">▼ 看跌</button>
+      <button type="button" data-filter="wait" aria-pressed="false">● 觀望</button>
+      <span class="count" id="filterCount"></span>
+    </div>
+    <div id="chapters"></div>
+  </section>
+
+<section id="confirm">
+    <div class="sec-head"><h2>確認與失效</h2></div>
+    <p class="sec-sub">型態出現後，看下一根的收盤決定確認或失效。</p>
+    <div class="confirm-grid" id="confirmGrid"></div>
+
+    <div class="note"><b>判斷看收盤價。</b>盤中衝過影線高點、收盤又跌回來，買盤沒有站穩。收盤站上影線高點，才算吃掉上方賣壓。</div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head"><h2>習題</h2></div>
+    <p class="sec-sub">模擬型態，含弱版和未完成的變體。先自己判斷，再看答案。</p>
+    <div class="quiz">
+      <div class="quiz-head"><span class="q"><span class="quiz-question"></span><span class="review-tag" hidden>複習題</span></span><span class="score">答對 <b class="s-right">0</b>/<b class="s-total">0</b> · 連對 <b class="s-streak">0</b><span class="s-weak-wrap" hidden> · 待加強 <b class="s-weak">0</b></span></span></div>
+      <div class="quiz-chart" role="img" aria-label="題目 K 線圖"></div>
+      <p class="quiz-where"></p>
+      <div class="quiz-btns"><button type="button" class="b-up" data-answer="up">▲ 看漲</button><button type="button" class="b-wait" data-answer="wait">● 觀望</button><button type="button" class="b-down" data-answer="down">▼ 看跌</button></div>
+      <div class="quiz-feedback" aria-live="polite"><span class="fb-icon" aria-hidden="true"></span><div class="fb-text"><div class="verdict quiz-verdict"></div><div class="detail quiz-detail"></div></div></div>
+      <button type="button" class="next-btn quiz-next">下一題 →</button>
+      <div class="quiz-foot"><span class="quiz-keys">鍵盤：1／2／3 作答 · Enter 下一題</span><button type="button" class="quiz-reset">重置紀錄</button></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="page" id="pagePractice" hidden>
+  <div class="part" id="part2">
+    <h2>實務演練</h2>
+    <p>這一頁算進出場價格、期望值和部位。內容屬於現代實務方法，酒田五法本身沒有這些計算。</p>
+    <div class="flow" aria-label="判讀順序">
+      <span class="step">型態</span><span class="arr">→</span>
+      <span class="step">訊號篩選</span><span class="arr">→</span>
+      <span class="step">三價與 R</span><span class="arr">→</span>
+      <span class="step">進場／等觸發／放棄／出場</span>
+    </div>
+  </div>
+
+<section id="decision">
+    <div class="sec-head"><h2>三價</h2></div>
+    <p class="sec-sub">進場前先定三個價：目標、進場觸發、停損。任何一個定不出來，先不要進場。</p>
+    <div class="three-price">
+      <div><div class="anno-chart" id="threePriceChart"></div>
+      <p class="chart-note">圖中價格為示意。①②③ 對應右邊三列。</p></div>
+      <div>
+        <div class="tp-row"><span class="tp-dot target"></span><div><b>目標價 90</b>
+          <p>往左找最近的壓力，候選三個：前高、頸線、20 日均線（20MA），取最低的。圖中 ① 是下跌前的反彈高點 90，先用 90；頸線或 20MA 若在 90 下方，改用較低的那個價。</p></div></div>
+        <div class="tp-row"><span class="tp-dot entry"></span><div><b>進場觸發價 66</b>
+          <p>看 ③ 確認根：晨星完成後下一根，收盤 68 站上右邊長紅的高點 66 才買。盤中衝過 66、收盤又跌回來，不買。</p></div></div>
+        <div class="tp-row"><span class="tp-dot stop"></span><div><b>停損價 50</b>
+          <p>② 星的最低點是 50。跌破 50 出場。進場 66 減停損 50，每股風險 16 元，記作 1R。</p></div></div>
       </div>
     </div>
 
     <div class="formula">
       <span class="f">R ＝（目標 − 進場）÷（進場 − 停損）</span>
-      <span class="note">期望值 ＝ 勝率 × 平均獲利（R）− 敗率 × 1R − 交易成本。沒有通用勝率：同型態在不同市場、週期、大盤環境都不同，書上的「勝率 70%」多半是挑過的樣本。</span>
+      <span class="note">期望值 ＝ 勝率 × 平均獲利（R）− 敗率 × 1R − 交易成本。各型態的勝率沒有通用數字，這裡先挑 R 夠好的機會。</span>
     </div>
     <div class="r-chips" aria-label="R 值與損益兩平勝率">
       <div class="r-chip bad"><b>R &lt; 1</b><span>損益兩平要贏 &gt;50%</span><span class="act">不做</span></div>
@@ -625,12 +1064,12 @@
       <div class="r-chip good"><b>R ＝ 2</b><span>損益兩平要贏 33%</span><span class="act">好買點</span></div>
       <div class="r-chip good"><b>R ＝ 3</b><span>損益兩平要贏 25%</span><span class="act">難得，正常部位</span></div>
     </div>
-    <p class="sec-sub" style="margin-top:12px">核心不是猜勝率，是<b>只做 R 夠好的交易</b>：R＝2 時勝率普通也能活；R＝0.5 時要贏 67% 才打平，再準的型態也救不了。位置越差，R 越差——同一檔股票，等回檔進場常常把 R 從 1.3 拉到 2.5。</p>
+    <p class="sec-sub" style="margin-top:12px">R ＝ 2 時，贏三分之一就能打平。R ＝ 0.5 時要贏 67%。等回檔再進場，停損變近，R 常常跟著變好。</p>
 
     <div class="calc">
       <div>
-        <h3>算一次：這筆值不值得？</h3>
-        <p class="csub">預填一組示意數字：進場 211、停損 200、目標 229。換成你看的圖的三個價。</p>
+        <h3>計算</h3>
+        <p class="csub">把你看的那張圖的三個價填進來。</p>
         <div class="calc-fields">
           <label>進場價（觸發價）<input id="inEntry" type="number" inputmode="decimal" value="211" min="0" step="any"></label>
           <label>停損價（失效價）<input id="inStop" type="number" inputmode="decimal" value="200" min="0" step="any"></label>
@@ -652,71 +1091,41 @@
       </div>
     </div>
 
-    <h3 class="subhead">各型態家族，三價怎麼定</h3>
-    <p class="sec-sub">50 個型態不用逐個背進出場：先歸到六個家族，定價規則就六套。</p>
-    <div class="family" role="table" aria-label="各型態家族的進場、停損與目標定法">
-      <div class="family-row head" role="row"><span>家族（代表型態）</span><span>進場觸發</span><span>停損（失效）</span><span>目標</span></div>
-      <div class="family-row" role="row">
-        <div class="fam">低檔反轉<span>晨星、吞噬、錘子、蜻蜓十字</span></div>
-        <div class="cell" data-k="進場">下一根<b>收盤站上影線高點</b>（吞噬站上實體高點）；型態當天不搶。</div>
-        <div class="cell" data-k="停損">跌破<b>星／型態低點</b>。距離太遠就等回測，不硬追。</div>
-        <div class="cell" data-k="目標">最近壓力：20MA、頸線、前高，取最近者；上方均線還壓著，部位減半。</div>
-      </div>
-      <div class="family-row" role="row">
-        <div class="fam">高檔反轉<span>黃昏之星、吊人、流星、墓碑</span></div>
-        <div class="cell" data-k="進場">這是<b>出場／減碼</b>訊號，不是做空邀請。下一根收盤跌破型態低點，減碼。</div>
-        <div class="cell" data-k="失效">收盤站上<b>型態高點</b>，警訊解除，該抱的續抱。</div>
-        <div class="cell" data-k="目標">下方支撐：20MA、頸線、前低。跌到支撐守住，不再追空。</div>
-      </div>
-      <div class="family-row" role="row">
-        <div class="fam">突破頸線<span>三川、W 底、箱型突破</span></div>
-        <div class="cell" data-k="進場"><b>帶量收盤站上頸線</b>；更穩是隔天回測頸線不破再進。</div>
-        <div class="cell" data-k="停損">收盤<b>跌回頸線下方</b>＝假突破，立刻走。</div>
-        <div class="cell" data-k="目標">整理區高度向上投影，或下一道前高，取近者。</div>
-      </div>
-      <div class="family-row" role="row">
-        <div class="fam">順勢回檔・轉強中<span>回檔守均線、低點墊高</span></div>
-        <div class="cell" data-k="進場">回檔到 5／10／20MA <b>量縮守住</b>、出現長紅；或低點墊高＋站上短均線＋量增——不必等教科書型態完成，<b>小量先行</b>。</div>
-        <div class="cell" data-k="停損">跌破<b>回檔低點</b>或 20MA，轉強劇本作廢。</div>
-        <div class="cell" data-k="目標">前高或 60／120MA。R 不到 1.5 就等更深的回檔。</div>
-      </div>
-      <div class="family-row" role="row">
-        <div class="fam">延續型態<span>三法、三兵、跳空並列</span></div>
-        <div class="cell" data-k="進場">收盤<b>突破整理高點</b>（三兵第四根續創新高）。已離均線很遠就跳過。</div>
-        <div class="cell" data-k="停損">跌破<b>整理低點</b>／第一根兵的開盤，延續失敗。</div>
-        <div class="cell" data-k="目標">前高；無前高時用整理高度投影，並改移動停損保護。</div>
-      </div>
-      <div class="family-row" role="row">
-        <div class="fam">過熱型態<span>三空、垂直噴出、長上影爆量</span></div>
-        <div class="cell" data-k="進場"><b>不進場。</b>上方無壓力可量測目標，R 算不出來＝期望值不明＝不做。</div>
-        <div class="cell" data-k="停損">有持股用<b>移動停損</b>：跌破 5MA 或前一根低點就減。</div>
-        <div class="cell" data-k="目標">等回檔到均線、量縮築底，變成「順勢回檔」再重新算三價。</div>
-      </div>
-    </div>
+    <h3 class="subhead">型態家族</h3>
+    <p class="sec-sub">50 個型態歸成六組，每組一套定價方法。圖上編號對應右邊說明，價格為示意。</p>
+    <div class="family-tabs" id="familyTabs" role="tablist" aria-label="型態家族"></div>
+    <div class="family-panel" id="familyPanel" role="tabpanel"></div>
 
-    <h3 class="subhead">出場只有四種，進場前先選好</h3>
-    <div class="exit-grid">
-      <div class="exit-card"><b>失效出場</b><p>跌破失效價，無條件走。不等反彈、不攤平——攤平是把 1R 變成無底洞。</p></div>
-      <div class="exit-card"><b>到目標減碼</b><p>到最近壓力先減一半，剩下用移動停損抱。目標是參考，不是保證會到。</p></div>
-      <div class="exit-card"><b>時間出場</b><p>確認後 3–5 根還推不動、量縮橫盤，劇本沒兌現，先退場等下一次。</p></div>
-      <div class="exit-card"><b>移動停損</b><p>漲一段後停損跟著墊高：守 5MA 或最近低點。加碼只在確認後、且新停損更近時。</p></div>
-    </div>
+    <h3 class="subhead">出場</h3>
+    <p class="sec-sub">四種出場時機，各看一張圖。圖中價格為示意。</p>
+    <div class="exit-grid" id="exitGrid"></div>
 
-    <h3 class="subhead">結論只准四種，不准「再看看」</h3>
-    <div class="verdict-strip">
-      <div class="v-go"><b>進場</b>三價齊全、R ≥ 1.5、部位已算好。</div>
-      <div class="v-wait"><b>等觸發</b>寫明觸發價＋期限（例：3 天內收盤站上 162，逾期作廢）。</div>
-      <div class="v-no"><b>放棄</b>寫明理由：R 太差、位置不對、邊界外。放棄也是決策。</div>
-      <div class="v-out"><b>出場／減碼</b>失效、到目標、時間到，三者先到先執行。</div>
-    </div>
-    <p class="sec-sub" style="margin-top:14px">事後漲停，不代表事前該買：判斷對錯看<b>當時資訊下期望值是否為正</b>，不看結果。為了抓三次漲停去接七次下跌的刀，長期是賠錢的。反過來，趨勢轉強的過程也要給分——低點墊高、站上短均線、量增，已經可以小量參與，不必等完美型態。</p>
-    <p class="learn-line">學法：<b>先讀結論 → 遮住三價自己說一遍 → 做頁尾測驗</b>；兩天後、一週後各重測一次，比一次讀完更記得住。</p>
+    <h3 class="subhead">結論</h3>
+    <p class="sec-sub">看完一張圖，結論寫成下面四種其中一種。</p>
+    <div class="verdict-strip" id="verdictStrip"></div>
+    <p class="sec-sub" style="margin-top:14px">事後漲停的股票，事前未必值得買。判斷依據是當時算出來的期望值。趨勢轉強的過程也可以小量參與：低點墊高、站上短均線、成交量放大，這三個條件出現時，不必等型態完全成形。</p>
   </section>
 
-  <!-- Signal purity: which Sakata patterns deserve the three-price calculation -->
-  <section id="signal">
-    <div class="sec-head"><span class="no">純</span><h2>型態出現後，先問訊號純不純</h2><span class="src-tag sup">實戰補充・非酒田戰法</span></div>
-    <p class="sec-sub">酒田型態看的是大資金行動留下的痕跡，不是消息本身；痕跡有真有假。本節只回答一個問題：<b>這個型態值不值得進入上一節的三價計算</b>。它不擴充成一般技術分析或籌碼教學——籌碼在這裡只作佐證，永遠不單獨構成買點。五個過濾器裡，只有「位置」是酒田傳統判讀原則，其餘是現代實戰補充。</p>
+<section id="buy">
+    <div class="sec-head"><h2>買點選擇</h2></div>
+    <p class="sec-sub">上排三種情況，符合一種並且收盤確認，可以考慮進場。下排三種先等，等價格走到可以買的位置。</p>
+    <div class="buy-legend" aria-hidden="true">
+      <span><i class="l5"></i>5 日均線</span>
+      <span><i class="l10"></i>10 日均線</span>
+      <span>虛線＝關鍵價</span>
+      <span>下方柱體＝成交量</span>
+    </div>
+    <div class="buy-group-head"><h3>✓ 可以買</h3><span>符合一種就夠，三種不必同時出現。</span></div>
+    <div class="buy-grid" id="buyGrid"></div>
+    <div class="buy-group-head"><h3>✕ 先不買</h3><span>這三種情況很容易讓人想買，問題出在位置或時機。</span></div>
+    <div class="buy-grid" id="nobuyGrid"></div>
+
+    <div class="note">多數時間空手等待。隨機看十張圖，大概九張不符合買點條件。</div>
+  </section>
+
+<section id="signal">
+    <div class="sec-head"><h2>訊號篩選</h2></div>
+    <p class="sec-sub">同一個型態，出現的位置和成交量不同，可信度差很多。五個條件過三項、而且位置過關，才進入三價計算。籌碼只能佐證，不能單獨當買點。</p>
 
     <div class="buy-legend" aria-hidden="true">
       <span><i class="l5"></i>5 日均線</span>
@@ -726,59 +1135,48 @@
     </div>
     <div class="signal-compare">
       <article class="signal-card is-buy">
-        <div class="card-top"><span class="nm">同一個晨星・純訊號</span><span class="badge buy">進入三價</span></div>
+        <div class="card-top"><span class="nm">晨星・條件齊全</span><span class="badge buy">進入三價</span></div>
         <div id="signalPure"></div>
-        <p class="line">低檔、量縮止跌、帶量確認——三件事同時發生。</p>
+        <p class="line">低檔止跌、星的量縮小、確認根帶量，三個條件都有。</p>
         <ul class="check-list">
-          <li><b>位置對</b>：跌深之後的低檔，型態有意義。</li>
-          <li><b>量配合</b>：星的量縮小，右邊長紅帶量收過確認價。</li>
-          <li><b>下一根守住</b>：確認後不跌回，痕跡是真的。</li>
+          <li><b>位置對</b>：跌深之後的低檔出現晨星。</li>
+          <li><b>量配合</b>：星的量縮小，右邊長紅帶量，確認根收盤站上確認價 64。</li>
+          <li><b>下一根守住</b>：確認根收盤後，價格沒有跌回星的低點。</li>
         </ul>
       </article>
       <article class="signal-card is-wait">
-        <div class="card-top"><span class="nm">同一個晨星・雜訊</span><span class="badge wait">直接放棄</span></div>
+        <div class="card-top"><span class="nm">晨星・條件不足</span><span class="badge wait">直接放棄</span></div>
         <div id="signalNoise"></div>
-        <p class="line">長相一樣，但位置在區間中間、量也沒跟上。</p>
+        <p class="line">長相相同，位置在區間中間，成交量也沒有放大。</p>
         <ul class="check-list">
-          <li><b>位置錯</b>：盤整中間，上方就是區間上緣，R 天生差。</li>
-          <li><b>無量</b>：反彈那根量跟平常一樣，沒有大資金表態。</li>
-          <li><b>結論</b>：不用算三價，等它到區間邊緣再說。</li>
+          <li><b>位置錯</b>：在盤整區間中間，上方不遠就是區間上緣 66，往上空間小。</li>
+          <li><b>無量</b>：反彈那根的量和平常一樣，看不到大資金進場。</li>
+          <li><b>結論</b>：先不算三價。等價格到區間下緣止跌，或突破上緣，再重新看。</li>
         </ul>
       </article>
     </div>
 
-    <div class="filter-table" role="table" aria-label="五個訊號純淨度過濾器">
-      <div class="filter-row head" role="row"><span>過濾器</span><span>純的長相（過關）</span><span>雜訊的長相（不過關）</span></div>
-      <div class="filter-row" role="row">
-        <div class="fname">1 成交量異常<span>實戰補充</span></div>
-        <div class="cell" data-k="純">突破／確認那根<b>帶量</b>，明顯大於平常（約 2–3 倍是經驗門檻、非定律）；低檔止跌先量縮、反彈再帶量，順序對。</div>
-        <div class="cell" data-k="雜訊">無量突破、量價背離。注意：<b>爆量留長上影是出貨</b>，不是純訊號。</div>
-      </div>
-      <div class="filter-row" role="row">
-        <div class="fname">2 相對強度<span>實戰補充</span></div>
-        <div class="cell" data-k="純">大盤跌，它<b>守住型態低點</b>；大盤漲，它<b>先突破頸線</b>。逆勢強勢是最乾淨的先行痕跡。</div>
-        <div class="cell" data-k="雜訊">跟大盤同步浮沉，大盤一回測就跌破失效價——那不是個股訊號，是指數的影子。</div>
-      </div>
-      <div class="filter-row" role="row">
-        <div class="fname">3 位置<span class="veto">否決權</span><span>傳統判讀原則</span></div>
-        <div class="cell" data-k="純">低檔反轉、高檔警訊、或<b>整理區邊緣</b>的突破。整理越久，突破的資訊量越大。</div>
-        <div class="cell" data-k="雜訊"><b>區間中間</b>的任何型態。這一項不過關，其他四項再好也不進三價。</div>
-      </div>
-      <div class="filter-row" role="row">
-        <div class="fname">4 籌碼佐證<span>台股實戰補充・只作佐證</span></div>
-        <div class="cell" data-k="純">法人<b>連續</b>買超、融資退場、集保大戶比例上升，與型態同時出現，才加分。</div>
-        <div class="cell" data-k="雜訊">單日買超、籌碼公布落後。沒有型態與三價，籌碼再好也不買；本頁不展開籌碼判讀。</div>
-      </div>
-      <div class="filter-row" role="row">
-        <div class="fname">5 時間週期<span>實戰補充</span></div>
-        <div class="cell" data-k="純"><b>日 K 以上定案</b>，週 K 同方向更純；分 K 只找進場點（<a href="#timeframes">週期怎麼選</a>）。</div>
-        <div class="cell" data-k="雜訊">15 分 K 以下的單根型態，多半是幾筆大單，成本還先吃掉利潤。</div>
-      </div>
+    <div class="filter-cards">
+      <div class="filter-card"><div class="fname">成交量</div>
+        <p class="ok">突破根或確認根<b>帶量</b>；止跌時先量縮，反彈時再帶量。</p>
+        <p class="no">無量突破；或<b>爆量留長上影</b>，上方有人大量賣出。</p></div>
+      <div class="filter-card"><div class="fname">相對強度</div>
+        <p class="ok">大盤跌，它<b>守住型態低點</b>；大盤漲，它先突破前高。</p>
+        <p class="no">跟著大盤上下，大盤一回測就跌破失效價。</p></div>
+      <div class="filter-card"><div class="fname">位置<span class="veto">否決權</span></div>
+        <p class="ok">低檔出現反轉、高檔出現警訊，或在<b>整理區邊緣</b>突破。</p>
+        <p class="no"><b>區間中間</b>出現的型態。位置這一項不過，其他條件再好也先放棄。</p></div>
+      <div class="filter-card"><div class="fname">籌碼佐證</div>
+        <p class="ok">法人<b>連續</b>買超、融資退場，和型態同時出現。</p>
+        <p class="no">只有單日買超。型態和三價還沒成立時，籌碼再好也先不買。</p></div>
+      <div class="filter-card"><div class="fname">時間週期</div>
+        <p class="ok"><b>用日 K 定案</b>，週 K 同方向，可信度更高。</p>
+        <p class="no">15 分 K 以下的單根型態，常常只是幾筆大單造成的。</p></div>
     </div>
 
     <div class="scorer">
-      <h3>自己篩一次</h3>
-      <p class="csub">點選符合的項目（預設是一組示意：量、位置、週期過關）。分數只是篩選門檻，不是勝率、更不是期望值——五項也不等權，位置有否決權。</p>
+      <h3>篩選</h3>
+      <p class="csub">點選符合的項目。分數用來決定要不要進入三價計算，無法換算勝率。</p>
       <div class="scorer-btns" role="group" aria-label="訊號純淨度篩選">
         <button type="button" data-filter="vol" aria-pressed="true">量配合</button>
         <button type="button" data-filter="rs" aria-pressed="false">相對強勢</button>
@@ -792,167 +1190,53 @@
       </div>
     </div>
 
-    <div class="signal-flow" aria-label="判讀流程">
-      <span>酒田型態出現</span><span class="arr">→</span>
-      <span>五濾網（位置否決、過 3 項）</span><span class="arr">→</span>
-      <a href="#decision">三價與 R</a><span class="arr">→</span>
-      <span>進場／等觸發／放棄／出場</span>
-      <span class="note">純度決定「值不值得算」，R 決定「值不值得買」。兩關都過，才是買點。</span>
-    </div>
   </section>
 
-  <!-- Boundaries -->
-  <section id="limits">
-    <div class="sec-head"><span class="no">界</span><h2>什麼時候，酒田戰法不能用</h2><span class="src-tag sup">實戰補充</span></div>
-    <p class="sec-sub">工具的邊界先講清楚，圖才不會被硬套。以下情況，結論不是「再看看」，是明確的不做或改看別的。</p>
-    <div class="limit-grid">
-      <div class="limit-card">
-        <div class="lt">V 轉連續漲停</div>
-        <p class="why">跌勢中突然連續漲停，多半是消息或籌碼驅動，K 線事前沒有進場依據；漲停也追不到。</p>
-        <div class="do"><b>結論：</b>錯過就錯過。用「不接刀」換「錯過 V 轉」，是這套方法的既定代價，不是失誤。</div>
-      </div>
-      <div class="limit-card">
-        <div class="lt">盤整區間中間</div>
-        <p class="why">均線糾結、方向未明時，型態假訊號最多；中間買，上方壓力近、下方支撐遠，R 天生差。</p>
-        <div class="do"><b>結論：</b>只在區間下緣止跌、或帶量突破上緣時動手，中間一律等。</div>
-      </div>
-      <div class="limit-card">
-        <div class="lt">還沒收盤</div>
-        <p class="why">盤中的長紅，收盤可以變成長上影；未定型的 K 線，型態隨時翻盤。</p>
-        <div class="do"><b>結論：</b>盤中只寫計畫（觸發價、失效價），收盤確認後才執行。</div>
-      </div>
-      <div class="limit-card">
-        <div class="lt">停損無法執行</div>
-        <p class="why">跌停鎖死、流動性差、處置分盤時，失效價只是紙上數字，實際出場價可能差很多。</p>
-        <div class="do"><b>結論：</b>進場前先問「跌停時我出得去嗎？」出不去就縮小部位或不做。</div>
-      </div>
-      <div class="limit-card">
-        <div class="lt">跳空有非交易原因</div>
-        <p class="why">除權息、財報、法說造成的跳空，不等於買賣訊號；用未還原 K 線判讀會誤判趨勢。</p>
-        <div class="do"><b>結論：</b>看還原 K 線，跳空先查原因；財報前後型態降一級看。</div>
-      </div>
-      <div class="limit-card">
-        <div class="lt">大盤逆風</div>
-        <p class="why">大盤在均線下方、跌深反彈第一根時，個股買點隔天常被大盤回測拖下水。</p>
-        <div class="do"><b>結論：</b>大盤未站回 10／20MA 前，個股門檻提高：R 要更好、部位減半。</div>
-      </div>
-      <div class="limit-card">
-        <div class="lt">分 K 單根型態</div>
-        <p class="why">週期越小雜訊越多，15 分 K 以下一根晨星常只是幾筆大單；成本也先吃掉利潤。</p>
-        <div class="do"><b>結論：</b>日 K 定方向，分 K 只找進場點，且要連續 2–3 根站穩才算。</div>
-      </div>
-      <div class="limit-card">
-        <div class="lt">長線定期定額</div>
-        <p class="why">市值型 ETF 長期報酬來自市場成長，單日進場點差 2% 對十年結果幾乎沒影響；停損反而把人洗出場。</p>
-        <div class="do"><b>結論：</b>長線不看型態、不設停損，分批買。波段才用本頁三價——先分清自己是哪一種。</div>
-      </div>
-      <div class="limit-card">
-        <div class="lt">目標量測不出來</div>
-        <p class="why">創新高噴出、上方無壓力時，目標只能猜，R 與期望值都算不出來，進場等於賭。</p>
-        <div class="do"><b>結論：</b>算不出 R 就不進。等回測均線守住，停損變近、R 算得出來再說。</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Five methods, expanded -->
-  <section id="five">
-    <div class="sec-head"><span class="no">五</span><h2>酒田五法，展開看</h2><span class="src-tag core">理論本體</span></div>
-    <p class="sec-sub">三山、三川、三空、三兵、三法。點一招：長相、常見變形、什麼叫確認、什麼叫失敗。確認／失效的價位化寫法是本頁的實戰補充，傳統文獻多只給方向判讀。</p>
-    <div class="method-tabs" id="methodTabs" role="tablist" aria-label="五大戰法"></div>
-    <div class="method-panel" id="methodPanel" role="tabpanel"></div>
-  </section>
-
-  <!-- Position reading -->
-  <section id="position">
-    <div class="sec-head"><span class="no">位</span><h2>先看位置，再認型態</h2><span class="src-tag core">傳統判讀原則</span></div>
-    <p class="sec-sub">實務圖跟圖鑑最大的差別，就是型態旁邊有一整段走勢。先把四個詞看懂，再看同一根 K 線換位置會變什麼。</p>
-    <div class="glossary">
-      <div><b>實體</b><span>開盤到收盤，代表真正贏下的範圍。越長，力道越明確。</span></div>
-      <div><b>影線</b><span>衝過去又被打回來的範圍。越長，否決的力量越大。</span></div>
-      <div><b>跳空（窗）</b><span>今天最低比昨天最高還高，或反過來，中間完全沒成交到。</span></div>
-      <div><b>頸線</b><span>西方圖表術語，指型態的分界線。收盤站上或跌破，才算方向表態。</span></div>
-    </div>
-    <h3 class="subhead">同一根長下影，三種意思</h3>
-    <div class="position-grid" id="positionGrid"></div>
-    <h3 class="subhead">放進趨勢裡讀</h3>
-    <div class="context-grid" id="contextGrid"></div>
-  </section>
-
-  <!-- Atlas -->
-  <section id="atlas">
-    <div class="sec-head"><span class="no">圖</span><h2>型態圖鑑</h2><span class="src-tag core">日本蠟燭圖傳統</span></div>
-    <p class="sec-sub">本頁選 50 個：傳統型態依 Nison《Japanese Candlestick Charting Techniques》一系的定義整理；「弱版／未完成」是本頁教學變形、非傳統型態名，已逐張標示。圖鑑是查閱工具，先記六個家族，不必背 50 個。</p>
-    <div class="filters" role="group" aria-label="依訊號篩選">
-      <button type="button" data-filter="all" aria-pressed="true">全部</button>
-      <button type="button" data-filter="up" aria-pressed="false">▲ 看漲</button>
-      <button type="button" data-filter="down" aria-pressed="false">▼ 看跌</button>
-      <button type="button" data-filter="wait" aria-pressed="false">● 觀望</button>
-      <span class="count" id="filterCount"></span>
-    </div>
-    <div id="chapters"></div>
-  </section>
-
-  <!-- Confirmation / invalidation + Taiwan practice -->
-  <section id="confirm">
-    <div class="sec-head"><span class="no">確</span><h2>確認與失效：下一根怎麼走才算數</h2><span class="src-tag sup">實戰補充</span></div>
-    <p class="sec-sub">型態出現只是「可能」。把下一根的兩種走法先看好，就不會被盤中一根影線騙進去。</p>
-    <div class="confirm-grid" id="confirmGrid"></div>
-    <div class="callout">看收盤，不看盤中衝到哪裡。<span>影線的高低點是賣壓與買盤的位置，收盤站過去，才代表真的吃掉它。</span></div>
-
-    <h3 class="subhead">台股實務：圖鑑沒畫出來的六件事 <span class="src-tag sup">實戰補充</span></h3>
-    <div class="practice-grid">
-      <div class="practice-item"><b>漲跌幅限制</b><p>多數台股一天約 <b>±10%</b>。一字漲停、跌停的 K 線只剩一條線，型態失真；要看打開之後有沒有人承接、或急著出貨。</p></div>
-      <div class="practice-item"><b>跳空的原因</b><p>除權息、財報、處置分盤都會跳空，不一定是買賣訊號。看趨勢用<b>還原 K 線</b>，跳空先查原因再判讀。</p></div>
-      <div class="practice-item"><b>成交量</b><p>突破頸線<b>帶量</b>比較可信；高檔爆量留長上影是出貨警訊；低檔止跌先量縮、反彈再帶量，順序對了才健康。</p></div>
-      <div class="practice-item"><b>週期大小</b><p><b>週 K 定大方向、日 K 定方向，分 K 只找進場</b>。日 K 出現看漲型態、但週 K 還在下跌趨勢裡，只能先當反彈，不能當反轉。分 K 怎麼選，見下方圖例。</p></div>
-      <div class="practice-item"><b>均線的角色</b><p>均線看的是<b>方向與壓力／支撐</b>，不是買賣線。均線全部糾結在一起就是盤整，這時任何型態都要降一級看。</p></div>
-      <div class="practice-item"><b>還沒收盤</b><p>盤中的長紅，收盤可能變成長上影。型態一律以<b>收盤價</b>為準，未收盤的 K 線只能預判、不能定案。</p></div>
-    </div>
-
+  <section id="timeframes">
+    <div class="sec-head"><h2>週期</h2></div>
     <div class="tf" id="timeframes">
-      <div class="tf-title">分 K 週期怎麼選</div>
-      <p class="tf-sub">判讀邏輯跟日 K 一樣，但<b>大週期決定做多還是做空，小週期只決定什麼時候進場</b>。週期越小，一根 K 包含的資訊越少，雜訊越多。</p>
+      <p class="tf-sub">大週期決定方向，小週期找進場價。週期越小，假訊號越多。</p>
       <div class="tf-axis" aria-hidden="true"><span>← 方向越清楚</span><span>反應越快、雜訊越多 →</span></div>
       <div class="tf-row">
         <div class="tf-name">週 K<span>一週 1 根</span></div>
         <div class="tf-strip" data-n="6" data-noise="2.2" data-seed="3" role="img" aria-label="週 K 示意：K 線少而大，方向清楚"></div>
-        <div class="tf-use"><b>定大方向</b>，長線先看它，方向不對不逆勢。</div>
+        <div class="tf-use"><b>定大方向</b>。長線先看週 K，方向不對就不要逆勢做。</div>
         <div class="tf-noise">雜訊 少<div class="tf-noise-bar"><i style="width:12%"></i></div></div>
       </div>
       <div class="tf-row">
         <div class="tf-name">日 K<span>一天 1 根</span></div>
         <div class="tf-strip" data-n="9" data-noise="3" data-seed="7" role="img" aria-label="日 K 示意：型態看得清楚"></div>
-        <div class="tf-use"><b>定方向、認型態</b>，波段主圖，型態在這裡定案。</div>
+        <div class="tf-use"><b>定方向、認型態</b>。波段操作以日 K 為主圖，型態在日 K 定案。</div>
         <div class="tf-noise">雜訊 少<div class="tf-noise-bar"><i style="width:20%"></i></div></div>
       </div>
       <div class="tf-row">
         <div class="tf-name">60 分 K<span>一天約 5 根</span></div>
         <div class="tf-strip" data-n="13" data-noise="3.6" data-seed="11" role="img" aria-label="60 分 K 示意：穩定度接近日 K"></div>
-        <div class="tf-use"><b>波段找進場</b>，穩定度接近日 K，代價是反應慢一點。</div>
+        <div class="tf-use"><b>波段找進場</b>。穩定度接近日 K，反應慢一點。</div>
         <div class="tf-noise">雜訊 中<div class="tf-noise-bar"><i style="width:36%"></i></div></div>
       </div>
       <div class="tf-row pick">
         <div class="tf-name">30 分 K<span>一天 9 根</span></div>
         <div class="tf-strip" data-n="18" data-noise="4.4" data-seed="17" role="img" aria-label="30 分 K 示意：型態看得出來又不會太碎"></div>
-        <div class="tf-use"><b>波段找進場</b><span class="tf-tag">推薦</span> 等突破或回測守住再進，訊號品質好。</div>
+        <div class="tf-use"><b>波段找進場</b><span class="tf-tag">推薦</span> 等突破或回測守住再進，進場價通常比直接追日 K 收盤好。</div>
         <div class="tf-noise">雜訊 中<div class="tf-noise-bar"><i style="width:46%"></i></div></div>
       </div>
       <div class="tf-row">
         <div class="tf-name">15 分 K<span>一天 18 根</span></div>
         <div class="tf-strip" data-n="27" data-noise="5.4" data-seed="23" role="img" aria-label="15 分 K 示意：K 線開始變碎"></div>
-        <div class="tf-use"><b>當沖進出</b>，也可精確進場；型態要連續 2–3 根站穩才算。</div>
+        <div class="tf-use"><b>當沖進出</b>，也可用來抓進場價。型態要連續 2–3 根站穩才算。</div>
         <div class="tf-noise">雜訊 多<div class="tf-noise-bar"><i style="width:62%"></i></div></div>
       </div>
       <div class="tf-row">
         <div class="tf-name">5 分 K<span>一天 54 根</span></div>
         <div class="tf-strip" data-n="44" data-noise="6.6" data-seed="31" role="img" aria-label="5 分 K 示意：K 線很碎，假訊號多"></div>
-        <div class="tf-use"><b>只抓進場瞬間</b>，方向已定才看它，單根多半是幾筆大單。</div>
+        <div class="tf-use"><b>只抓進場瞬間</b>。方向先用日 K 定好，5 分 K 的單根型態常常只是幾筆大單。</div>
         <div class="tf-noise">雜訊 多<div class="tf-noise-bar"><i style="width:82%"></i></div></div>
       </div>
       <div class="tf-row avoid">
         <div class="tf-name">1 分 K<span>一天 270 根</span></div>
         <div class="tf-strip" data-n="80" data-noise="8" data-seed="41" role="img" aria-label="1 分 K 示意：K 線碎成一片，噪音最多"></div>
-        <div class="tf-use"><b>基本不用看</b>，除非專職盯盤當沖。</div>
+        <div class="tf-use"><b>基本不用看</b>，專職盯盤當沖的人才需要。</div>
         <div class="tf-noise">雜訊 最多<div class="tf-noise-bar"><i style="width:100%"></i></div></div>
       </div>
       <p class="tf-caption">K 線條為碎裂程度示意；根數以台股一天 4.5 小時計。</p>
@@ -961,114 +1245,64 @@
         <div class="tf-recipe">
           <div class="rt">長線<span>抱幾週以上</span></div>
           <div class="combo">週 K 定方向 <span class="arr">→</span> 日 K 找進場</div>
-          <p>日 K 型態跟週 K 同方向，才動手。</p>
+          <p>日 K 型態和週 K 同方向，才進場。</p>
         </div>
         <div class="tf-recipe pick">
           <div class="rt">波段<span>抱幾天～幾週</span><span class="tf-tag">先練這組</span></div>
           <div class="combo">日 K 定方向 <span class="arr">→</span> 30／60 分 K 找進場</div>
-          <p>等突破或回測守住再進，進場價比直接追日 K 好。</p>
+          <p>等突破或回測守住再進，進場價通常比直接追日 K 收盤好。</p>
         </div>
         <div class="tf-recipe">
           <div class="rt">當沖<span>當天進出</span></div>
           <div class="combo">日 K 定方向 <span class="arr">→</span> 15 分 K 進出</div>
-          <p>5 分 K 只抓最後瞬間；先算手續費與證交稅。</p>
+          <p>5 分 K 只抓最後的進場瞬間。進場前先算手續費和證交稅。</p>
         </div>
       </div>
 
       <div class="tf-warns">
-        <div class="tf-warn"><b>週期越小，確認越嚴格</b>日 K 一根長紅突破可以信；15 分 K 要連續兩三根站穩。分 K 型態只能輔助，不能單獨下結論。</div>
-        <div class="tf-warn"><b>台股分 K 的限制</b>漲跌停鎖住時，分 K 會變一條直線、型態失真；頻繁進出的手續費＋證交稅，也會先吃掉利潤。</div>
+        <div class="tf-warn"><b>週期越小，確認越嚴格</b>日 K 一根長紅突破可以採用；15 分 K 要連續兩三根站穩。分 K 型態用來輔助進場，方向先由日 K 決定。</div>
+        <div class="tf-warn"><b>台股分 K 的限制</b>漲跌停鎖住時，分 K 會變成一條直線，型態失真。頻繁進出的手續費和證交稅也會吃掉利潤。</div>
       </div>
     </div>
   </section>
 
-  <!-- Buy points vs no-buy -->
-  <section id="buy">
-    <div class="sec-head"><span class="no">買</span><h2>真正可以買的，只有三種</h2><span class="src-tag sup">實戰補充・含均線與成交量</span></div>
-    <p class="sec-sub">大部分時間、大部分股票都不在好的買點上。先用這張對照篩一次：符合上排一種、而且收盤確認了，才考慮進場；下排三種，答案幾乎都是等。</p>
-    <div class="buy-legend" aria-hidden="true">
-      <span><i class="l5"></i>5 日均線</span>
-      <span><i class="l10"></i>10 日均線</span>
-      <span>虛線＝關鍵價</span>
-      <span>下方柱體＝成交量</span>
-    </div>
-    <div class="buy-group-head"><h3>✓ 可以買</h3><span>三種長相，符合一種就夠，不必三種同時出現。</span></div>
-    <div class="buy-grid" id="buyGrid"></div>
-    <div class="buy-group-head"><h3>✕ 先不買</h3><span>最常見的三種「看起來想買」——方向可能沒錯，位置或時機不對。</span></div>
-    <div class="buy-grid" id="nobuyGrid"></div>
-
-    <h3 class="subhead">進場前，先篩三關</h3>
-    <div class="route screen" aria-label="進場前檢查">
-      <div><b><i>1</i>在買點裡嗎？</b><span>符合三種買點之一？不符合，就等它變成買點。</span></div>
-      <div><b><i>2</i>收盤確認了嗎？</b><span>收盤站上關鍵價才算，盤中衝過去不算。</span></div>
-      <div><b><i>3</i>失效點在哪？</b><span>停損放哪、距離多遠？賺賠比不划算就不買。</span></div>
-    </div>
-    <div class="callout">空手也是一種部位。<span>隨機看十張圖，大概九張不該買；能忍住不買，比會買更難，也更重要。</span></div>
-  </section>
-
-  <!-- Rules -->
-  <section id="rules">
-    <div class="sec-head"><span class="no">記</span><h2>看圖前，先記三件事</h2><span class="src-tag sup">本頁歸納</span></div>
-    <p class="sec-sub">型態本身不重要，出現的位置才重要。</p>
-    <div class="rules">
-      <div class="rule">
-        <div class="n">01</div>
-        <div class="big">位置 &gt; 型態</div>
-        <p>同一根錘子，出現在低檔是反彈訊號，出現在高檔就叫吊人、要小心。先問：現在在高檔還是低檔？</p>
-      </div>
-      <div class="rule">
-        <div class="n">02</div>
-        <div class="big">等下一根確認</div>
-        <p>型態出現只是「可能轉向」。隔天真的往那個方向走，才算數，不用搶第一天。</p>
-      </div>
-      <div class="rule">
-        <div class="n">03</div>
-        <div class="big">影線 = 被打回來</div>
-        <p>長上影：衝上去被賣下來。長下影：殺下去被買回來。影線越長，否決的力量越大。</p>
-      </div>
+  <section id="limits">
+    <div class="sec-head"><h2>適用邊界</h2></div>
+    <p class="sec-sub">以下情況不要套用型態判讀，處理方式寫在每張卡片下方。</p>
+    <div class="limit-grid">
+      <div class="limit-card"><div class="lt">V 轉連續漲停</div><p class="why">事前找不到進場價，漲停也買不到。</p><div class="do"><b>做法：</b>不追。等回檔築底，出現買點再重新評估。</div></div>
+      <div class="limit-card"><div class="lt">盤整區間中間</div><p class="why">方向未明，假訊號多，往上空間小、停損距離大，R 很差。</p><div class="do"><b>做法：</b>等價格到下緣止跌，或帶量突破上緣，再進場。</div></div>
+      <div class="limit-card"><div class="lt">還沒收盤</div><p class="why">盤中是長紅，收盤可能變成長上影。</p><div class="do"><b>做法：</b>盤中先寫計畫，收盤確認後再執行。</div></div>
+      <div class="limit-card"><div class="lt">停損無法執行</div><p class="why">跌停鎖死或流動性差時，停損價到了也賣不掉。</p><div class="do"><b>做法：</b>進場前先想賣不掉時怎麼辦。出不去就縮小部位，或放棄。</div></div>
+      <div class="limit-card"><div class="lt">跳空有非交易原因</div><p class="why">除權息、財報造成的跳空，原因和買賣力道無關。</p><div class="do"><b>做法：</b>看還原 K 線，跳空先查原因。</div></div>
+      <div class="limit-card"><div class="lt">大盤逆風</div><p class="why">大盤在均線下方時，個股買點常被大盤回測拖累。</p><div class="do"><b>做法：</b>大盤站回 10／20MA 前，提高 R 門檻，部位減半。</div></div>
+      <div class="limit-card"><div class="lt">分 K 單根型態</div><p class="why">週期越小假訊號越多，交易成本先吃掉利潤。</p><div class="do"><b>做法：</b>日 K 定方向，分 K 只找進場價。</div></div>
+      <div class="limit-card"><div class="lt">長線定期定額</div><p class="why">長期報酬來自市場成長，停損容易把人洗出場。</p><div class="do"><b>做法：</b>長線分批買，不看型態，不設停損。</div></div>
+      <div class="limit-card"><div class="lt">目標量測不出來</div><p class="why">創新高噴出，上方找不到壓力，目標定不出來，R 算不出來。</p><div class="do"><b>做法：</b>先不進。等回測均線守住，再重新算三個價。</div></div>
     </div>
   </section>
 
-  <!-- Quiz -->
-  <section id="quiz">
-    <div class="sec-head"><span class="no">測</span><h2>看圖猜訊號</h2></div>
-    <p class="sec-sub" style="text-align:center">先練圖鑑長相，再練實務走勢（實戰補充：含均線與成交量）。答錯的型態，隔天再測一次。</p>
+  <section id="drill">
+    <div class="sec-head"><h2>演練題</h2></div>
+    <p class="sec-sub">實務走勢，含均線和成交量。先判斷方向，再想確認價和失效價。</p>
     <div class="quiz">
-      <div class="quiz-mode" role="group" aria-label="測驗模式">
-        <button type="button" data-mode="basic" aria-pressed="true">基礎圖鑑</button>
-        <button type="button" data-mode="case" aria-pressed="false">實務走勢</button>
-      </div>
-      <div class="quiz-head">
-        <span class="q" id="quizQuestion">這張圖的訊號是？</span>
-        <span class="score">答對 <b id="scoreRight">0</b> / <b id="scoreTotal">0</b>　連對 <b id="scoreStreak">0</b></span>
-      </div>
-      <div id="quizChart" role="img" aria-label="測驗題目 K 線圖"></div>
-      <div class="case-legend" id="caseLegend" aria-hidden="true">
-        <span><i class="l5"></i>5 日均線</span>
-        <span><i class="l10"></i>10 日均線</span>
-        <span><i class="l20"></i>20 日均線</span>
-        <span>下方柱體＝成交量</span>
-      </div>
-      <p class="quiz-where" id="quizWhere"></p>
-      <div class="quiz-btns">
-        <button type="button" class="b-up" data-answer="up">▲ 看漲</button>
-        <button type="button" class="b-wait" data-answer="wait">● 觀望</button>
-        <button type="button" class="b-down" data-answer="down">▼ 看跌</button>
-      </div>
-      <div class="quiz-feedback" aria-live="polite">
-        <div class="verdict" id="quizVerdict"></div>
-        <div class="detail" id="quizDetail"></div>
-      </div>
-      <button type="button" class="next-btn" id="quizNext">下一題 →</button>
+      <div class="quiz-head"><span class="q"><span class="quiz-question"></span><span class="review-tag" hidden>複習題</span></span><span class="score">答對 <b class="s-right">0</b>/<b class="s-total">0</b> · 連對 <b class="s-streak">0</b><span class="s-weak-wrap" hidden> · 待加強 <b class="s-weak">0</b></span></span></div>
+      <div class="quiz-chart" role="img" aria-label="題目 K 線圖"></div>
+      <div class="case-legend show" aria-hidden="true"><span><i class="l5"></i>5 日均線</span><span><i class="l10"></i>10 日均線</span><span><i class="l20"></i>20 日均線</span><span>下方柱體＝成交量</span></div>
+      <p class="quiz-where"></p>
+      <div class="quiz-btns"><button type="button" class="b-up" data-answer="up">▲ 看漲</button><button type="button" class="b-wait" data-answer="wait">● 觀望</button><button type="button" class="b-down" data-answer="down">▼ 看跌</button></div>
+      <div class="quiz-feedback" aria-live="polite"><span class="fb-icon" aria-hidden="true"></span><div class="fb-text"><div class="verdict quiz-verdict"></div><div class="detail quiz-detail"></div></div></div>
+      <button type="button" class="next-btn quiz-next">下一題 →</button>
+      <div class="quiz-foot"><span class="quiz-keys">鍵盤：1／2／3 作答 · Enter 下一題</span><button type="button" class="quiz-reset">重置紀錄</button></div>
     </div>
   </section>
+</div>
 
-  <footer>圖例與練習走勢皆為示意。教學用途，型態只是機率、不是保證，不構成投資建議。<br>
+  <footer>型態提供機率線索，無法保證漲跌。本頁供學習使用，不構成投資建議。<br>
   理論依據：Steve Nison《Japanese Candlestick Charting Techniques》（1991）；
   <a href="https://www.moneydj.com/kmdj/wiki/wikiviewer.aspx?keyid=26162392-f701-4837-b9fc-298a397b65c2" target="_blank" rel="noopener">MoneyDJ「K線酒田戰法」</a>；
   <a href="https://media.okasan.co.jp/products/knowledge/kd-analysis/oks_technical_candle_02/index.html" target="_blank" rel="noopener">岡三証券「酒田五法」</a>；
-  <a href="https://zai.diamond.jp/articles/-/304620" target="_blank" rel="noopener">ザイFX「酒田五法」</a>。
-  三價、R、期望值、訊號純淨度、籌碼佐證、均線與台股實務為現代實戰補充，非酒田戰法本體。</footer>
+  <a href="https://zai.diamond.jp/articles/-/304620" target="_blank" rel="noopener">ザイFX「酒田五法」</a>。</footer>
 </div>
 
 <script>
@@ -1076,134 +1310,134 @@
 /* Candle data: [open, high, low, close, isContext] — prices are illustrative units. */
 var PATTERNS = [
   /* ---- 單根 ---- */
-  {id:"changhong", ch:0, name:"長紅 K", aka:"長陽線", signal:"up", where:"上漲途中", line:"買盤一路推到底，實體越長越強。",
+  {id:"changhong", ch:0, name:"長紅 K", aka:"長陽線", signal:"up", where:"上漲途中", line:"買盤推升一整天，收盤接近最高。實體越長，買盤越強。",
    candles:[[38,44,34,42,1],[42,48,38,40,1],[38,90,35,86,0]]},
-  {id:"changlu", ch:0, name:"長綠 K", aka:"長陰線", signal:"down", where:"下跌途中", line:"賣壓一路殺到底，實體越長越弱。",
+  {id:"changlu", ch:0, name:"長綠 K", aka:"長陰線", signal:"down", where:"下跌途中", line:"賣壓壓低一整天，收盤接近最低。實體越長，賣壓越強。",
    candles:[[62,68,58,66,1],[66,70,60,62,1],[64,67,18,22,0]]},
-  {id:"shizi", ch:0, name:"十字線", signal:"wait", where:"高檔或低檔", line:"開收幾乎同價，多空打平。與前一根跳空分離時才稱十字星（星）。",
+  {id:"shizi", ch:0, name:"十字線", signal:"wait", where:"高檔或低檔", line:"開盤和收盤幾乎同價，多空力道接近。與前一根跳空分離時，稱為十字星。",
    candles:[[30,40,28,38,1],[38,52,36,50,1],[56,88,26,57,0]]},
-  {id:"chuizi", ch:0, name:"錘子線", aka:"錘頭線", signal:"up", where:"低檔", line:"小實體在上緣、下影至少實體兩倍、上影極短，且出現在跌勢後：殺下去被買回來。",
+  {id:"chuizi", ch:0, name:"錘子線", aka:"錘頭線", signal:"up", where:"低檔", line:"小實體在上緣，下影至少是實體兩倍，上影很短，出現在跌勢之後。價格殺下去又被買回來。",
    candles:[[78,82,64,66,1],[66,70,50,52,1],[44,50,12,49,0]]},
-  {id:"liuxing", ch:0, name:"流星線", aka:"射擊之星", signal:"down", where:"高檔", line:"小實體在下緣、上影至少實體兩倍、下影極短，且出現在漲勢後：衝上去被打回來。",
+  {id:"liuxing", ch:0, name:"流星線", aka:"射擊之星", signal:"down", where:"高檔", line:"小實體在下緣，上影至少是實體兩倍，下影很短，出現在漲勢之後。價格衝上去又被打回來。",
    candles:[[30,42,28,40,1],[40,56,38,54,1],[62,96,58,57,0]]},
-  {id:"fangchui", ch:0, name:"紡錘線", aka:"紡錘體", signal:"wait", where:"趨勢途中", line:"實體突然變小，原本的力道在衰減。",
+  {id:"fangchui", ch:0, name:"紡錘線", aka:"紡錘體", signal:"wait", where:"趨勢途中", line:"實體突然變小，原本方向的力道減弱。",
    candles:[[35,48,33,46,1],[46,60,44,58,1],[62,78,48,58,0]]},
 
   /* ---- 兩根 ---- */
-  {id:"duotou", ch:1, name:"多頭吞噬", aka:"看漲吞噬、陽包陰", signal:"up", where:"低檔", line:"跌勢後，紅 K 實體完全包住前一根綠 K 實體（影線不必包），買盤接管。",
+  {id:"duotou", ch:1, name:"多頭吞噬", aka:"看漲吞噬、陽包陰", signal:"up", where:"低檔", line:"跌勢之後，紅 K 實體完全包住前一根綠 K 實體，影線不必包住。買盤接手。",
    candles:[[72,76,60,62,1],[62,66,48,50,1],[52,55,36,38,0],[34,62,32,60,0]]},
-  {id:"kongtou", ch:1, name:"空頭吞噬", aka:"看跌吞噬、陰包陽", signal:"down", where:"高檔", line:"漲勢後，綠 K 實體完全包住前一根紅 K 實體（影線不必包），賣壓接管。",
+  {id:"kongtou", ch:1, name:"空頭吞噬", aka:"看跌吞噬、陰包陽", signal:"down", where:"高檔", line:"漲勢之後，綠 K 實體完全包住前一根紅 K 實體，影線不必包住。賣壓接手。",
    candles:[[28,42,26,40,1],[40,54,38,52,1],[50,64,48,62,0],[66,68,40,42,0]]},
-  {id:"wuyun", ch:1, name:"烏雲罩頂", aka:"烏雲蓋頂", signal:"down", where:"高檔", line:"漲勢後高開（最好高過前高），卻收盤跌破前一根紅 K 實體中點。",
+  {id:"wuyun", ch:1, name:"烏雲罩頂", aka:"烏雲蓋頂", signal:"down", where:"高檔", line:"漲勢之後高開，最好高過前高，收盤卻跌破前一根紅 K 的實體中點。",
    candles:[[25,38,23,36,1],[36,48,34,46,1],[44,74,42,72,0],[78,80,46,48,0]]},
-  {id:"shuguang", ch:1, name:"曙光初現", aka:"刺透線", signal:"up", where:"低檔", line:"跌勢後低開（最好低過前低），收盤站上前一根綠 K 實體中點、但未過其開盤；過開盤就變吞噬。",
+  {id:"shuguang", ch:1, name:"曙光初現", aka:"刺透線", signal:"up", where:"低檔", line:"跌勢之後低開，最好低過前低，收盤站上前一根綠 K 的實體中點，還沒站上它的開盤價。站上開盤價就變成多頭吞噬。",
    candles:[[75,78,62,64,1],[64,68,52,54,1],[56,58,28,30,0],[24,54,22,50,0]]},
-  {id:"huaibao", ch:1, name:"懷抱線", aka:"孕線、母子線", signal:"wait", where:"高檔或低檔", line:"小實體完全落在前一根大實體內（影線可超出）：原趨勢力道暫停，等突破方向。",
+  {id:"huaibao", ch:1, name:"懷抱線", aka:"孕線、母子線", signal:"wait", where:"高檔或低檔", line:"小實體完全落在前一根大實體裡面，影線可以超出。原趨勢暫停，等下一根突破的方向。",
    candles:[[30,44,28,42,1],[42,52,40,50,1],[48,84,46,82,0],[68,72,58,60,0]]},
-  {id:"tiaokong-shuangwu", ch:1, name:"跳空雙烏鴉", signal:"down", where:"高檔", line:"紅 K 後跳空高開兩根綠 K、第二根包住第一根實體卻補不回缺口：高檔轉弱警訊。",
+  {id:"tiaokong-shuangwu", ch:1, name:"跳空雙烏鴉", signal:"down", where:"高檔", line:"紅 K 之後跳空高開兩根綠 K，第二根包住第一根實體，缺口補不回來。高檔轉弱警訊。",
    candles:[[28,42,26,40,1],[40,52,38,50,1],[50,60,48,58,0],[68,70,64,66,0],[70,72,60,62,0]]},
 
   /* ---- 三根與五法 ---- */
-  {id:"sanshan", ch:2, name:"三山", aka:"三尊頭（中峰最高）／三重頂（等高）", signal:"down", where:"高檔", line:"高檔三次衝高失敗；中峰最高稱三尊頭。收盤跌破頸線（虛線）才確認轉弱。",
+  {id:"sanshan", ch:2, name:"三山", aka:"三尊頭（中峰最高）／三重頂（等高）", signal:"down", where:"高檔", line:"高檔三次衝高失敗，中峰最高時稱為三尊頭。收盤跌破頸線（圖中虛線），才確認轉弱。",
    neck:38,
    candles:[[30,48,28,46,0],[46,58,44,50,0],[50,52,36,38,0],[38,62,36,60,0],[60,76,58,66,0],[66,68,40,42,0],[42,60,40,58,0],[58,64,52,54,0],[54,56,30,32,0]]},
-  {id:"sanchuan", ch:2, name:"三川（逆三尊底形）", aka:"三川另有三根 K 轉換義，見晨星／暮星", signal:"up", where:"低檔", line:"三山倒過來的長形：三次探底守住，收盤突破頸線（虛線）確認。",
+  {id:"sanchuan", ch:2, name:"三川（逆三尊底形）", signal:"up", where:"低檔", line:"三山倒過來的形狀：三次探底都守住。收盤突破頸線（圖中虛線），才確認轉強。",
    neck:62,
    candles:[[70,72,52,54,0],[54,56,40,48,0],[48,64,46,62,0],[62,64,34,40,0],[40,42,24,36,0],[36,62,34,60,0],[60,62,42,50,0],[50,58,40,56,0],[56,74,54,72,0]]},
-  {id:"sanbing", ch:2, name:"紅三兵（三兵）", signal:"up", where:"低檔或起漲時", line:"連三根紅 K，每根開在前一根實體內、收盤墊高、影線短：步步進逼。",
+  {id:"sanbing", ch:2, name:"紅三兵（三兵）", signal:"up", where:"低檔或起漲時", line:"連三根紅 K，每根開在前一根實體裡面，收盤一根比一根高，影線短。",
    candles:[[38,42,30,32,1],[30,48,28,46,0],[44,62,42,60,0],[58,78,56,76,0]]},
-  {id:"sanwuya", ch:2, name:"三烏鴉（黑三兵）", signal:"down", where:"高檔", line:"高檔連三根綠 K，每根開在前一根實體內、收盤走低：步步退守。",
+  {id:"sanwuya", ch:2, name:"三烏鴉（黑三兵）", signal:"down", where:"高檔", line:"高檔連三根綠 K，每根開在前一根實體裡面，收盤一根比一根低。",
    candles:[[62,70,58,68,1],[70,72,52,54,0],[56,58,38,40,0],[42,44,24,26,0]]},
-  {id:"sanfa-up", ch:2, name:"上升三法（三法）", signal:"up", where:"上漲途中", line:"長紅後數根小綠整理、不出長紅範圍，最後長紅收盤突破整理高點：休息後續漲。",
+  {id:"sanfa-up", ch:2, name:"上升三法（三法）", signal:"up", where:"上漲途中", line:"長紅之後幾根小綠整理，價格留在長紅範圍裡面。最後一根長紅收盤突破整理高點，續漲。",
    candles:[[28,36,26,34,1],[34,70,32,68,0],[64,66,56,58,0],[58,60,50,52,0],[52,54,46,48,0],[50,82,48,80,0]]},
-  {id:"sanfa-down", ch:2, name:"下降三法（三法）", signal:"down", where:"下跌途中", line:"長綠後數根小紅整理、不出長綠範圍，最後長綠收盤跌破整理低點：休息後續跌。",
+  {id:"sanfa-down", ch:2, name:"下降三法（三法）", signal:"down", where:"下跌途中", line:"長綠之後幾根小紅整理，價格留在長綠範圍裡面。最後一根長綠收盤跌破整理低點，續跌。",
    candles:[[72,74,64,66,1],[66,68,32,34,0],[38,46,36,44,0],[44,52,42,50,0],[50,56,48,54,0],[52,54,20,22,0]]},
-  {id:"sankong-up", ch:2, name:"向上三空（三空）", signal:"wait", where:"高檔", line:"同方向連跳空（窗）三次：傳統諺語「三空宜賣」，過熱警訊；未出現反轉 K 前趨勢仍強，不逆勢摸頭。",
+  {id:"sankong-up", ch:2, name:"向上三空（三空）", signal:"wait", where:"高檔", line:"同方向連續跳空三次，傳統諺語說「三空宜賣」。這是過熱警訊。反轉 K 出現之前趨勢還強，不要逆勢摸頭。",
    candles:[[24,32,22,30,1],[36,50,34,48,0],[56,70,54,68,0],[76,90,74,88,0]]},
-  {id:"sankong-down", ch:2, name:"向下三空（三空）", signal:"wait", where:"低檔", line:"同方向連跳空（窗）三次：傳統諺語「三空宜買」，跌勢過熱；未止跌確認前不搶反彈。",
+  {id:"sankong-down", ch:2, name:"向下三空（三空）", signal:"wait", where:"低檔", line:"同方向連續跳空三次，傳統諺語說「三空宜買」。跌勢過熱，止跌確認之前不要搶反彈。",
    candles:[[76,78,68,70,1],[64,66,50,52,0],[44,46,30,32,0],[24,26,10,12,0]]},
-  {id:"chenxing", ch:2, name:"早晨之星", aka:"晨星", signal:"up", where:"低檔", line:"三川明けの明星：長綠 → 跳空小實體（星）→ 長紅收回左邊實體中點以上，天要亮了。",
+  {id:"chenxing", ch:2, name:"早晨之星", aka:"晨星", signal:"up", where:"低檔", line:"三川明けの明星：長綠 → 跳空小實體（星）→ 長紅收回左邊實體中點以上。",
    candles:[[72,76,60,62,1],[60,62,32,34,0],[26,32,18,28,0],[34,68,32,66,0]]},
-  {id:"huanghun", ch:2, name:"黃昏之星", aka:"暮星", signal:"down", where:"高檔", line:"三川宵の明星：長紅 → 跳空小實體（星）→ 長綠跌回左邊實體中點以下，天要黑了。",
+  {id:"huanghun", ch:2, name:"黃昏之星", aka:"暮星", signal:"down", where:"高檔", line:"三川宵の明星：長紅 → 跳空小實體（星）→ 長綠跌回左邊實體中點以下。",
    candles:[[28,42,26,40,1],[42,72,40,70,0],[76,84,68,74,0],[68,70,36,38,0]]},
 
   /* ---- 更多常見型態 ---- */
-  {id:"diaoren", ch:3, name:"吊人線", aka:"上吊線", signal:"down", where:"高檔", line:"長得跟錘子一模一樣，但在高檔出現就是警訊，等隔天綠 K 確認。",
+  {id:"diaoren", ch:3, name:"吊人線", aka:"上吊線", signal:"down", where:"高檔", line:"長相和錘子線相同，出現在高檔就是警訊。等隔天綠 K 確認轉弱。",
    candles:[[30,44,28,42,1],[42,56,40,54,1],[62,68,28,60,0]]},
-  {id:"daochuizi", ch:3, name:"倒錘子線", aka:"倒錘頭線", signal:"up", where:"低檔", line:"跌深後有人試著往上買，隔天續漲才算反彈開始。",
+  {id:"daochuizi", ch:3, name:"倒錘子線", aka:"倒錘頭線", signal:"up", where:"低檔", line:"跌深之後有人試著往上買。隔天續漲，反彈才算開始。",
    candles:[[78,82,64,66,1],[66,70,52,54,1],[44,78,40,48,0]]},
-  {id:"mubei", ch:3, name:"墓碑十字", aka:"墓碑線", signal:"down", where:"高檔", line:"衝很高又被打回原點，買盤被埋在上面。",
+  {id:"mubei", ch:3, name:"墓碑十字", aka:"墓碑線", signal:"down", where:"高檔", line:"價格衝很高又被打回原點，上方賣壓很重。",
    candles:[[30,44,28,42,1],[42,56,40,54,1],[58,92,56,58,0]]},
-  {id:"qingting", ch:3, name:"蜻蜓十字", aka:"蜻蜓線", signal:"up", where:"低檔", line:"殺很低又被拉回原點，有人在下面死守。",
+  {id:"qingting", ch:3, name:"蜻蜓十字", aka:"蜻蜓線", signal:"up", where:"低檔", line:"價格殺很低又被拉回原點，下方有人承接。",
    candles:[[76,80,62,64,1],[64,68,50,52,1],[46,48,14,46,0]]},
-  {id:"niezi-ding", ch:3, name:"鑷子頂", aka:"平頭頂", signal:"down", where:"高檔", line:"兩天最高點一模一樣，上不去就是天花板。",
+  {id:"niezi-ding", ch:3, name:"鑷子頂", aka:"平頭頂", signal:"down", where:"高檔", line:"兩天最高點相同，價格在這裡被擋住。",
    candles:[[32,46,30,44,1],[44,58,42,56,1],[54,84,52,82,0],[84,84,54,56,0]]},
-  {id:"niezi-di", ch:3, name:"鑷子底", aka:"平頭底", signal:"up", where:"低檔", line:"兩天最低點一模一樣，跌不破就是地板。",
+  {id:"niezi-di", ch:3, name:"鑷子底", aka:"平頭底", signal:"up", where:"低檔", line:"兩天最低點相同，價格在這裡有支撐。",
    candles:[[74,78,60,62,1],[62,66,48,50,1],[52,54,20,24,0],[22,52,20,50,0]]},
-  {id:"qiying", ch:3, name:"棄嬰（底部）", signal:"up", where:"低檔", line:"十字星與前後兩根都跳空分離（影線也不碰）：罕見，傳統視為強反轉，仍非保證。",
+  {id:"qiying", ch:3, name:"棄嬰（底部）", signal:"up", where:"低檔", line:"十字星和前後兩根都跳空分離，影線也沒有碰到。很少出現，傳統上視為強反轉訊號，仍然無法保證。",
    candles:[[74,78,62,64,1],[62,64,36,38,0],[28,32,24,28,0],[40,70,38,68,0]]},
-  {id:"daoxing", ch:3, name:"島型反轉", aka:"西方型態，非酒田五法", signal:"down", where:"高檔", line:"跳空上去又跳空下來，中間像孤島。與棄嬰同理，但孤島可多根、不限十字線。",
+  {id:"daoxing", ch:3, name:"島型反轉", signal:"down", where:"高檔", line:"跳空上去又跳空下來，中間幾根像孤島。原理和棄嬰相同，孤島可以有很多根，形狀不限十字線。",
    candles:[[30,44,28,42,1],[52,66,50,64,0],[64,70,58,60,0],[48,50,26,28,0]]},
-  {id:"taxing-di", ch:3, name:"塔形底", signal:"up", where:"低檔", line:"長綠、幾根小 K 築底、長紅拔地而起，像塔的兩邊。",
+  {id:"taxing-di", ch:3, name:"塔形底", signal:"up", where:"低檔", line:"長綠之後幾根小 K 築底，再來一根長紅往上突破。",
    candles:[[76,80,64,66,1],[64,66,36,38,0],[38,44,34,42,0],[42,46,38,40,0],[44,76,42,74,0]]},
-  {id:"taxing-ding", ch:3, name:"塔形頂", signal:"down", where:"高檔", line:"長紅、幾根小 K 盤頭、長綠直接崩下來。",
+  {id:"taxing-ding", ch:3, name:"塔形頂", signal:"down", where:"高檔", line:"長紅之後幾根小 K 盤頭，再來一根長綠往下跌破。",
    candles:[[28,42,26,40,1],[42,72,40,70,0],[70,76,66,68,0],[68,72,64,70,0],[66,68,34,36,0]]},
 
   /* ---- 差一點，算什麼 ---- */
-  {id:"chenxing-weak", ch:4, name:"早晨之星・弱版", aka:"本頁教學變形，非傳統型態名", signal:"up", where:"低檔（收過中點）", line:"右邊長紅沒收過左邊開盤、但收過實體中點：還是晨星，力道打折。",
+  {id:"chenxing-weak", ch:4, name:"早晨之星・弱版", signal:"up", where:"低檔（收過中點）", line:"右邊長紅收過左邊實體中點，還沒收過左邊開盤。晨星成立，力道比較弱。",
    ref:[{v:60,label:"左邊開盤"},{v:47,label:"實體中點"}],
    candles:[[72,76,60,62,1],[60,62,32,34,0],[26,32,18,28,0],[34,56,32,54,0]]},
-  {id:"chenxing-fail", ch:4, name:"早晨之星・未完成", aka:"本頁教學變形，非傳統型態名", signal:"wait", where:"低檔（未收過中點）", line:"右邊紅 K 連左邊實體中點都沒收過：不算晨星，先觀望等確認。",
+  {id:"chenxing-fail", ch:4, name:"早晨之星・未完成", signal:"wait", where:"低檔（未收過中點）", line:"右邊紅 K 連左邊實體中點都沒收過。晨星還沒成立，先觀望。",
    ref:[{v:60,label:"左邊開盤"},{v:47,label:"實體中點"}],
    candles:[[72,76,60,62,1],[60,62,32,34,0],[26,32,18,28,0],[34,44,32,42,0]]},
-  {id:"chenxing-shadow", ch:4, name:"長上影弱勢晨星", aka:"本頁教學變形，非傳統型態名", signal:"wait", where:"低檔", line:"右邊紅 K 留長上影、收盤沒收過左邊中點：還沒確認。下一根收盤站上影線高點才算成立，跌破星的低點就失效。",
+  {id:"chenxing-shadow", ch:4, name:"長上影弱勢晨星", signal:"wait", where:"低檔", line:"右邊紅 K 留長上影，收盤沒收過左邊中點。下一根收盤站上影線高點才算成立，跌破星的低點就失效。",
    ref:[{v:70,label:"影線高點"},{v:12,label:"星的低點"}],
    candles:[[66,70,56,58,1],[58,60,30,32,0],[24,30,12,26,0],[32,70,30,40,0]]},
-  {id:"huanghun-weak", ch:4, name:"黃昏之星・弱版", aka:"本頁教學變形，非傳統型態名", signal:"down", where:"高檔（跌過中點）", line:"右邊長綠跌過左邊實體中點、但未跌到左邊開盤：還是黃昏之星，力道打折。",
+  {id:"huanghun-weak", ch:4, name:"黃昏之星・弱版", signal:"down", where:"高檔（跌過中點）", line:"右邊長綠跌過左邊實體中點，還沒跌到左邊開盤。黃昏之星成立，力道比較弱。",
    ref:[{v:56,label:"實體中點"},{v:42,label:"左邊開盤"}],
    candles:[[28,42,26,40,1],[42,72,40,70,0],[76,84,68,74,0],[68,70,48,50,0]]},
-  {id:"huanghun-fail", ch:4, name:"黃昏之星・未完成", aka:"本頁教學變形，非傳統型態名", signal:"wait", where:"高檔（未跌過中點）", line:"右邊綠 K 連左邊實體中點都沒跌過：不算黃昏之星，先觀望。",
+  {id:"huanghun-fail", ch:4, name:"黃昏之星・未完成", signal:"wait", where:"高檔（未跌過中點）", line:"右邊綠 K 連左邊實體中點都沒跌過。黃昏之星還沒成立，先觀望。",
    ref:[{v:56,label:"實體中點"},{v:42,label:"左邊開盤"}],
    candles:[[28,42,26,40,1],[42,72,40,70,0],[76,84,68,74,0],[68,70,60,62,0]]},
-  {id:"liuxing-weak", ch:4, name:"流星線・弱版（實體偏大）", aka:"本頁教學變形，非傳統型態名（流星線又稱射擊之星）", signal:"wait", where:"高檔（上影未達實體兩倍）", line:"實體偏大、上影只有實體約 1.5 倍，不算標準流星線，先當高檔警訊。下一根收盤跌破實體低點才確認轉弱，站上影線高點警訊解除。",
+  {id:"liuxing-weak", ch:4, name:"流星線・弱版（實體偏大）", signal:"wait", where:"高檔（上影未達實體兩倍）", line:"實體偏大，上影只有實體約 1.5 倍，還達不到流星線標準。先當高檔警訊，下一根收盤跌破實體低點才確認轉弱，站上影線高點警訊解除。",
    ref:[{v:90,label:"影線高點"},{v:60,label:"實體低點"}],
    candles:[[40,56,38,54,1],[54,68,52,66,1],[72,90,59,60,0]]},
-  {id:"jingnei", ch:4, name:"頸內線", signal:"down", where:"下跌途中", line:"低開紅 K 收盤只比前一根收盤高一點點：反彈太弱，傳統讀作下跌延續，不是曙光初現。",
+  {id:"jingnei", ch:4, name:"頸內線", signal:"down", where:"下跌途中", line:"低開紅 K 的收盤只比前一根收盤高一點點，反彈太弱。傳統上讀作下跌延續，還達不到曙光初現。",
    candles:[[78,82,66,68,1],[68,72,54,56,1],[58,60,30,32,0],[28,40,26,38,0]]},
-  {id:"wuyun-fail", ch:4, name:"烏雲罩頂・未完成", aka:"本頁教學變形，非傳統型態名", signal:"wait", where:"高檔", line:"綠 K 只吃進紅 K 的上半部、沒跌過中點：不算烏雲罩頂，先觀望。",
+  {id:"wuyun-fail", ch:4, name:"烏雲罩頂・未完成", signal:"wait", where:"高檔", line:"綠 K 只吃進紅 K 的上半部，還沒跌過中點。烏雲罩頂還沒成立，先觀望。",
    candles:[[26,38,24,36,1],[36,48,34,46,1],[44,74,42,72,0],[78,80,62,64,0]]},
-  {id:"tunshi-weak", ch:4, name:"吞噬未完成", aka:"本頁教學變形，非傳統型態名", signal:"wait", where:"低檔", line:"紅 K 差一點才包住綠 K：不算多頭吞噬，買盤還沒完全接管。",
+  {id:"tunshi-weak", ch:4, name:"吞噬未完成", signal:"wait", where:"低檔", line:"紅 K 差一點才包住綠 K。多頭吞噬還沒成立，買盤還沒完全接手。",
    candles:[[74,78,62,64,1],[64,68,50,52,1],[54,56,36,38,0],[34,52,32,50,0]]},
-  {id:"huaibao-break", ch:4, name:"懷抱線後突破", aka:"本頁教學變形，非傳統型態名", signal:"up", where:"突破當天", line:"懷抱線本身沒方向，隔天往上突破才算看漲（往下破就反過來）。",
+  {id:"huaibao-break", ch:4, name:"懷抱線後突破", signal:"up", where:"突破當天", line:"懷抱線出現當天方向未定。隔天往上突破才看漲，往下跌破就看跌。",
    candles:[[30,44,28,42,1],[44,80,42,78,0],[64,68,56,58,0],[62,92,60,90,0]]},
 
   /* ---- 進階辨識 ---- */
-  {id:"qieru", ch:5, name:"切入線", signal:"down", where:"下跌途中", line:"低開紅 K 切進綠 K 實體下半部、未過中點：力道不足，傳統讀作下跌延續；收過中點才成曙光初現。",
+  {id:"qieru", ch:5, name:"切入線", signal:"down", where:"下跌途中", line:"低開紅 K 切進綠 K 實體下半部，還沒過中點，力道不足。傳統上讀作下跌延續，收過中點才成為曙光初現。",
    ref:[{v:45,label:"實體中點"}],
    candles:[[76,80,64,66,1],[66,70,54,56,1],[58,60,30,32,0],[28,44,26,42,0]]},
-  {id:"shizi-huaibao", ch:5, name:"十字孕線", aka:"十字懷抱線", signal:"wait", where:"高檔或低檔", line:"十字線躲在大 K 懷裡，多空同時停手，隔天往哪破就往哪走。",
+  {id:"shizi-huaibao", ch:5, name:"十字孕線", aka:"十字懷抱線", signal:"wait", where:"高檔或低檔", line:"十字線落在前一根大 K 的實體裡面，多空都停手。隔天往哪邊突破，就往哪邊走。",
    candles:[[28,42,26,40,1],[40,52,38,50,1],[48,86,46,84,0],[68,74,60,68,0]]},
-  {id:"chenxing-shizi", ch:5, name:"晨星十字", aka:"早晨十字星", signal:"up", where:"低檔", line:"晨星的星是十字線，止跌意味更濃，右邊長紅收越高越強。",
+  {id:"chenxing-shizi", ch:5, name:"晨星十字", aka:"早晨十字星", signal:"up", where:"低檔", line:"晨星的星是十字線，止跌意味更強。右邊長紅收得越高，力道越強。",
    candles:[[74,78,62,64,1],[62,64,34,36,0],[28,34,20,28,0],[36,70,34,68,0]]},
-  {id:"huanghun-shizi", ch:5, name:"黃昏十字", aka:"黃昏十字星", signal:"down", where:"高檔", line:"黃昏之星的星是十字線，攻勢先停住，右邊長綠跌越深越弱。",
+  {id:"huanghun-shizi", ch:5, name:"黃昏十字", aka:"黃昏十字星", signal:"down", where:"高檔", line:"黃昏之星的星是十字線，攻勢先停住。右邊長綠跌得越深，力道越弱。",
    candles:[[26,40,24,38,1],[40,72,38,70,0],[76,84,68,76,0],[68,70,36,38,0]]},
-  {id:"qianjin-shouzu", ch:5, name:"前進受阻", signal:"wait", where:"上漲後段", line:"還是三根紅 K，但實體一根比一根小、上影一根比一根長，追價力道在衰竭。",
+  {id:"qianjin-shouzu", ch:5, name:"前進受阻", signal:"wait", where:"上漲後段", line:"三根紅 K 的實體一根比一根小，上影一根比一根長，追價力道減弱。",
    candles:[[24,32,22,30,1],[30,54,28,52,0],[50,68,48,62,0],[60,76,58,68,0]]},
-  {id:"tingzhi-sanbing", ch:5, name:"停滯三兵", signal:"wait", where:"上漲後段", line:"第一根長紅衝完，後面兩根小紅擠在高點推不動，小心短線到頂。",
+  {id:"tingzhi-sanbing", ch:5, name:"停滯三兵", signal:"wait", where:"上漲後段", line:"第一根長紅衝完，後面兩根小紅擠在高點推不動。小心短線到頂。",
    candles:[[26,34,24,32,1],[32,70,30,68,0],[66,78,64,74,0],[72,82,70,76,0]]},
-  {id:"tiaokong-binglie-up", ch:5, name:"上升跳空並列", aka:"上升並列陽線", signal:"up", where:"上漲途中", line:"跳空上漲後兩根紅 K 並排、開盤與實體相近，缺口守住：上漲延續。",
+  {id:"tiaokong-binglie-up", ch:5, name:"上升跳空並列", aka:"上升並列陽線", signal:"up", where:"上漲途中", line:"跳空上漲後兩根紅 K 並排，開盤價和實體大小相近，缺口守住。上漲延續。",
    candles:[[28,42,26,40,1],[40,52,38,50,1],[60,76,58,74,0],[62,78,60,76,0]]},
-  {id:"tiaokong-binglie-down", ch:5, name:"下降跳空並列", aka:"下降並列陽線", signal:"down", where:"下跌途中", line:"跳空下跌後兩根紅 K 並排、開盤相近卻補不回缺口：傳統讀作空頭回補的喘息，續跌機會高。",
+  {id:"tiaokong-binglie-down", ch:5, name:"下降跳空並列", aka:"下降並列陽線", signal:"down", where:"下跌途中", line:"跳空下跌後兩根紅 K 並排，開盤價相近，缺口補不回來。傳統上讀作空頭回補的喘息，續跌機會高。",
    candles:[[76,78,64,66,1],[66,68,54,56,1],[42,54,40,52,0],[42,54,40,52,0]]}
 ];
 
 var CHAPTERS = [
-  {title:"一根看氣勢", sub:"日本蠟燭圖傳統基本線形。先分清楚：今天誰贏、贏多少。"},
-  {title:"兩根看轉折", sub:"第二根跟第一根比，誰把誰吃掉。"},
-  {title:"三根與五法看大局", sub:"三山、三川、三空、三兵、三法都在這一章。"},
-  {title:"更多常見型態", sub:"吊人、十字變體、鑷子、棄嬰、島型——圖鑑補齊。"},
-  {title:"差一點，算什麼？", sub:"本頁教學變形（非傳統型態名）：型態差一截時，看收盤收回多少，決定強弱、甚至算不算。頸內線為傳統型態。"},
-  {title:"進階辨識", sub:"日本蠟燭圖傳統進階型態：切入深淺、十字變體、三兵衰竭與跳空並列。"}
+  {title:"一根看氣勢", sub:"看今天誰贏，贏多少。"},
+  {title:"兩根看轉折", sub:"第二根和第一根比，誰包住誰。"},
+  {title:"三根與五法看大局", sub:"三山、三川、三空、三兵、三法。"},
+  {title:"更多常見型態", sub:"多數成對出現：低檔一種，高檔一種鏡像。"},
+  {title:"差一點，算什麼？", sub:"型態差一截時，看收盤收回多少。收回的程度決定強弱，也決定算不算成立。"},
+  {title:"進階辨識", sub:"切入深淺、十字變體、三兵衰竭、跳空並列。"}
 ];
 
 var SIGNAL = {
@@ -1215,33 +1449,44 @@ var SIGNAL = {
 /* ---------- chart renderer ---------- */
 function chartSVG(p, w, h){
   w = w || 320; h = h || 190;
-  var padX = 18, padTop = 14, padBot = 14;
+  /* Reserve a gutter for line labels so candles never cover them:
+     ref labels on the right, level labels on the left. */
+  var padTop = 14, padBot = 14;
+  function labelW(list){ var m = 0; (list || []).forEach(function(r){ m = Math.max(m, r.label.length); }); return m; }
+  var padL = p.levels ? labelW(p.levels) * 15 + 20 : 18;
+  var padR = p.ref ? labelW(p.ref) * 13 + 16 : (p.neck != null ? 62 : 18);
   var cs = p.candles;
   var min = Infinity, max = -Infinity;
   cs.forEach(function(c){ min = Math.min(min, c[2]); max = Math.max(max, c[1]); });
   if (p.neck != null){ min = Math.min(min, p.neck); max = Math.max(max, p.neck); }
   if (p.ref) p.ref.forEach(function(r){ min = Math.min(min, r.v); max = Math.max(max, r.v); });
+  if (p.levels) p.levels.forEach(function(r){ min = Math.min(min, r.v); max = Math.max(max, r.v); });
   var span = (max - min) || 1;
   min -= span * 0.06; max += span * 0.06; span = max - min;
   function Y(v){ return padTop + (max - v) / span * (h - padTop - padBot); }
-  var step = (w - padX * 2) / cs.length;
+  var step = (w - padL - padR) / cs.length;
   var bw = Math.min(step * 0.56, 36);
   var s = '<svg class="chart" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + p.name + ' K 線圖例">';
   [0.25, 0.5, 0.75].forEach(function(f){
     var y = (padTop + f * (h - padTop - padBot)).toFixed(1);
-    s += '<line class="grid-line" x1="' + padX + '" x2="' + (w - padX) + '" y1="' + y + '" y2="' + y + '"/>';
+    s += '<line class="grid-line" x1="' + padL + '" x2="' + (w - padR) + '" y1="' + y + '" y2="' + y + '"/>';
   });
   if (p.neck != null){
     var ny = Y(p.neck).toFixed(1);
-    s += '<line class="neck" x1="' + padX + '" x2="' + (w - padX) + '" y1="' + ny + '" y2="' + ny + '"/>';
+    s += '<line class="neck" x1="' + padL + '" x2="' + (w - padR + 4) + '" y1="' + ny + '" y2="' + ny + '"/>';
+    if (!p.ref) s += '<text class="ref-text" x="' + (w - padR + 8) + '" y="' + (Y(p.neck) + 4.5).toFixed(1) + '">頸線</text>';
   }
   if (p.ref) p.ref.forEach(function(r){
     var ry = Y(r.v).toFixed(1);
-    s += '<line class="neck" x1="' + padX + '" x2="' + (w - padX) + '" y1="' + ry + '" y2="' + ry + '"/>';
-    s += '<text class="ref-text" x="' + (w - padX) + '" y="' + (ry - 5) + '" text-anchor="end">' + r.label + '</text>';
+    s += '<line class="neck" x1="' + padL + '" x2="' + (w - padR + 4) + '" y1="' + ry + '" y2="' + ry + '"/>';
+  });
+  if (p.levels) p.levels.forEach(function(r){
+    var ly = Y(r.v).toFixed(1);
+    s += '<line class="lv-' + r.cls + '" x1="' + (padL - 4) + '" x2="' + (w - padR) + '" y1="' + ly + '" y2="' + ly +
+         '" stroke-width="1.8" stroke-dasharray="7 5"/>';
   });
   cs.forEach(function(c, i){
-    var cx = padX + step * (i + 0.5);
+    var cx = padL + step * (i + 0.5);
     var up = c[3] >= c[0];
     var cls = up ? "up" : "down";
     var ctx = c[4] ? " ctx" : "";
@@ -1252,10 +1497,152 @@ function chartSVG(p, w, h){
     s += '<rect class="c-' + cls + ctx + '" x="' + (cx - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) +
          '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2.5"/>';
   });
+  if (p.ref) p.ref.forEach(function(r){
+    s += '<text class="ref-text" x="' + (w - padR + 8) + '" y="' + (Y(r.v) + 4.5).toFixed(1) + '">' + r.label + '</text>';
+  });
+  if (p.levels) p.levels.forEach(function(r){
+    s += '<text class="lv-text ' + r.cls + '" x="' + (padL - 8) + '" y="' + (Y(r.v) + 5).toFixed(1) +
+         '" text-anchor="end">' + r.label + '</text>';
+  });
   s += "</svg>";
   return s;
 }
 function byId(id){ for (var i = 0; i < PATTERNS.length; i++) if (PATTERNS[i].id === id) return PATTERNS[i]; }
+
+/* ---------- annotated diagram renderer ----------
+   spec: candles [open,high,low,close,flag] flag 1=context 2=ghost(future)
+         levels [{v,label,cls}]  zones [{i0,i1,label}]
+         badges [{i,n,place,cls}] numbered circles tied to the side text
+         pills  [{i,text,place,cls}] label pill pointing at one candle
+         notes  [{i,v,text,cls,anchor}] free label at a price
+         brackets [{v0,v1,label,cls}] measurement bracket in the right gutter
+         ma [{values,label,cls}]  stepLine {points:[[i,v]..],label,cls}
+         vol [..] optional volume bars */
+function annoChartSVG(spec, w, h){
+  w = w || 560; h = h || 340;
+  var cs = spec.candles;
+  function labelW(list){ var m = 0; (list || []).forEach(function(r){ m = Math.max(m, r.label.length); }); return m; }
+  var padL = spec.levels ? labelW(spec.levels) * 15.5 + 22 : 20;
+  var padR = spec.brackets ? 96 : (spec.ma ? 58 : 20);
+  var priceTop = 40;
+  var volH = spec.vol ? 38 : 0;
+  var zoneH = spec.zones ? 24 : 6;
+  var priceBot = h - volH - zoneH - (spec.vol ? 16 : 8);
+  var min = Infinity, max = -Infinity;
+  cs.forEach(function(c){ min = Math.min(min, c[2]); max = Math.max(max, c[1]); });
+  (spec.levels || []).forEach(function(r){ min = Math.min(min, r.v); max = Math.max(max, r.v); });
+  (spec.brackets || []).forEach(function(b){ min = Math.min(min, b.v0, b.v1); max = Math.max(max, b.v0, b.v1); });
+  (spec.ma || []).forEach(function(m){ m.values.forEach(function(v){ if (v != null){ min = Math.min(min, v); max = Math.max(max, v); } }); });
+  if (spec.stepLine) spec.stepLine.points.forEach(function(pt){ min = Math.min(min, pt[1]); max = Math.max(max, pt[1]); });
+  var span = (max - min) || 1;
+  min -= span * 0.05; max += span * 0.05; span = max - min;
+  function Y(v){ return priceTop + (max - v) / span * (priceBot - priceTop); }
+  var step = (w - padL - padR) / cs.length;
+  var bw = Math.min(step * 0.56, 34);
+  function X(i){ return padL + step * (i + 0.5); }
+  var s = '<svg class="chart" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + (spec.aria || spec.name || "標註圖例") + '">';
+  [0.25, 0.5, 0.75].forEach(function(f){
+    var y = (priceTop + f * (priceBot - priceTop)).toFixed(1);
+    s += '<line class="grid-line" x1="' + padL + '" x2="' + (w - padR) + '" y1="' + y + '" y2="' + y + '"/>';
+  });
+  (spec.zones || []).forEach(function(z){
+    var zx = padL + step * z.i0, zw = step * (z.i1 - z.i0 + 1);
+    s += '<rect class="zone" x="' + zx.toFixed(1) + '" y="' + priceTop + '" width="' + zw.toFixed(1) +
+         '" height="' + (priceBot - priceTop) + '" rx="8"/>';
+  });
+  (spec.levels || []).forEach(function(r){
+    var ly = Y(r.v).toFixed(1);
+    s += '<line class="lv-' + r.cls + '" x1="' + (padL - 4) + '" x2="' + (w - padR) + '" y1="' + ly + '" y2="' + ly +
+         '" stroke-width="1.8" stroke-dasharray="7 5"/>';
+  });
+  if (spec.vol){
+    var vmax = Math.max.apply(null, spec.vol), volTop = priceBot + 16;
+    s += '<text class="vol-text" x="' + padL + '" y="' + (volTop - 4) + '">成交量</text>';
+    cs.forEach(function(c, i){
+      var vh = spec.vol[i] / vmax * volH;
+      s += '<rect class="' + (c[3] >= c[0] ? "vol-up" : "vol-down") + '" x="' + (X(i) - bw / 2).toFixed(1) +
+           '" y="' + (volTop + volH - vh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + vh.toFixed(1) + '" rx="1.5"/>';
+    });
+  }
+  (spec.ma || []).forEach(function(m){
+    var pts = [];
+    m.values.forEach(function(v, i){ if (v != null) pts.push(X(i).toFixed(1) + "," + Y(v).toFixed(1)); });
+    s += '<polyline class="ma-line ' + m.cls + '" points="' + pts.join(" ") + '"/>';
+    var lastI = m.values.length - 1;
+    while (lastI > 0 && m.values[lastI] == null) lastI--;
+    s += '<text class="anno-label mut" x="' + (X(lastI) + 8).toFixed(1) + '" y="' + (Y(m.values[lastI]) + 5).toFixed(1) + '">' + m.label + "</text>";
+  });
+  if (spec.stepLine){
+    var sl = spec.stepLine, d = "";
+    sl.points.forEach(function(pt, i){
+      if (i === 0) d += "M" + X(pt[0]).toFixed(1) + " " + Y(pt[1]).toFixed(1);
+      else d += " H" + X(pt[0]).toFixed(1) + " V" + Y(pt[1]).toFixed(1);
+    });
+    d += " H" + (w - padR);
+    s += '<path class="step-line lv-' + sl.cls + '" d="' + d + '"/>';
+    s += '<text class="anno-label ' + sl.cls + '" x="' + (padL + 2) + '" y="26">' + sl.label + "</text>";
+  }
+  cs.forEach(function(c, i){
+    var cx = X(i), up = c[3] >= c[0], cls = up ? "up" : "down";
+    var top = Y(Math.max(c[0], c[3])), bot = Y(Math.min(c[0], c[3]));
+    if (c[4] === 2){
+      s += '<line class="ghost-wick" x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) +
+           '" y1="' + Y(c[1]).toFixed(1) + '" y2="' + Y(c[2]).toFixed(1) + '"/>';
+      s += '<rect class="ghost-body" x="' + (cx - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) +
+           '" width="' + bw.toFixed(1) + '" height="' + Math.max(bot - top, 2.5).toFixed(1) + '" rx="2.5"/>';
+      return;
+    }
+    var ctx = c[4] ? " ctx" : "";
+    s += '<line class="w-' + cls + ctx + '" x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) +
+         '" y1="' + Y(c[1]).toFixed(1) + '" y2="' + Y(c[2]).toFixed(1) + '" stroke-width="2.4"/>';
+    s += '<rect class="c-' + cls + ctx + '" x="' + (cx - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) +
+         '" width="' + bw.toFixed(1) + '" height="' + Math.max(bot - top, 2.5).toFixed(1) + '" rx="2.5"/>';
+  });
+  (spec.levels || []).forEach(function(r){
+    s += '<text class="lv-text ' + r.cls + '" x="' + (padL - 8) + '" y="' + (Y(r.v) + 5).toFixed(1) +
+         '" text-anchor="end">' + r.label + "</text>";
+  });
+  (spec.brackets || []).forEach(function(b){
+    var bx = w - padR + 18, y0 = Y(Math.max(b.v0, b.v1)), y1 = Y(Math.min(b.v0, b.v1));
+    s += '<path class="bracket ' + (b.cls || "") + '" d="M' + (bx - 7) + " " + y0.toFixed(1) +
+         " H" + bx + " V" + y1.toFixed(1) + " H" + (bx - 7) + '"/>';
+    s += '<text class="bracket-label ' + (b.cls || "") + '" x="' + (bx + 7) + '" y="' + ((y0 + y1) / 2 + 5).toFixed(1) + '">' + b.label + "</text>";
+  });
+  (spec.notes || []).forEach(function(n){
+    s += '<text class="anno-label ' + (n.cls || "") + '" x="' + X(n.i).toFixed(1) + '" y="' + (Y(n.v) + 5).toFixed(1) +
+         '" text-anchor="' + (n.anchor || "middle") + '">' + n.text + "</text>";
+  });
+  (spec.badges || []).forEach(function(b){
+    var c = cs[b.i], cx = X(b.i);
+    var cy = b.place === "bottom" ? Y(c[2]) + 26 : Y(c[1]) - 26;
+    var ly = b.place === "bottom" ? Y(c[2]) + 5 : Y(c[1]) - 5;
+    s += '<line class="anno" x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + ly.toFixed(1) +
+         '" y2="' + (b.place === "bottom" ? cy - 13 : cy + 13).toFixed(1) + '"/>';
+    s += '<circle class="badge-num ' + (b.cls || "") + '" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="13"/>';
+    s += '<text class="badge-num-text" x="' + cx.toFixed(1) + '" y="' + (cy + 5.5).toFixed(1) + '" text-anchor="middle">' + b.n + "</text>";
+  });
+  (spec.pills || []).forEach(function(pl){
+    var c = cs[pl.i], cx = X(pl.i);
+    var pw = pl.text.length * 16 + 20, ph = 27;
+    var px = Math.max(4, Math.min(cx - pw / 2, w - pw - 4));
+    var py = pl.place === "bottom" ? Y(c[2]) + 16 : Y(c[1]) - 16 - ph;
+    var ay = pl.place === "bottom" ? Y(c[2]) + 6 : Y(c[1]) - 6;
+    var ty = pl.place === "bottom" ? py : py + ph;
+    s += '<polygon class="mark-pill ' + (pl.cls || "") + '" points="' + cx.toFixed(1) + "," + ay.toFixed(1) + " " +
+         (cx - 7).toFixed(1) + "," + ty.toFixed(1) + " " + (cx + 7).toFixed(1) + "," + ty.toFixed(1) + '"/>';
+    s += '<rect class="mark-pill ' + (pl.cls || "") + '" x="' + px.toFixed(1) + '" y="' + py.toFixed(1) +
+         '" width="' + pw + '" height="' + ph + '" rx="13.5"/>';
+    s += '<text class="mark-pill-text" x="' + (px + pw / 2).toFixed(1) + '" y="' + (py + 19).toFixed(1) +
+         '" text-anchor="middle">' + pl.text + "</text>";
+  });
+  (spec.zones || []).forEach(function(z){
+    if (!z.label) return;
+    var zx = padL + step * z.i0, zw = step * (z.i1 - z.i0 + 1);
+    s += '<text class="zone-label" x="' + (zx + zw / 2).toFixed(1) + '" y="' + (h - 6) + '" text-anchor="middle">' + z.label + "</text>";
+  });
+  return s + "</svg>";
+}
+
 
 /* ---------- annotated single candle ---------- */
 function annoSVG(up){
@@ -1290,76 +1677,247 @@ btnUp.addEventListener("click", function(){ setAnno(true); });
 btnDown.addEventListener("click", function(){ setAnno(false); });
 setAnno(true);
 
+/* ---------- term diagrams + hover/tap popups ---------- */
+var DIAGRAMS = {
+  body:'<svg viewBox="0 0 260 120" aria-hidden="true">' +
+    '<line class="w-up" x1="95" x2="95" y1="14" y2="106" stroke-width="3"/>' +
+    '<rect class="c-up" x="72" y="32" width="46" height="56" rx="3"/>' +
+    '<rect class="g-hl" x="66" y="26" width="58" height="68" rx="6"/>' +
+    '<line class="g-dash" x1="124" x2="168" y1="32" y2="32"/><text class="g-label" x="174" y="37">收盤</text>' +
+    '<line class="g-dash" x1="124" x2="168" y1="88" y2="88"/><text class="g-label" x="174" y="93">開盤</text></svg>',
+  wick:'<svg viewBox="0 0 260 120" aria-hidden="true">' +
+    '<line class="g-dash" x1="95" x2="95" y1="12" y2="108" stroke-width="4"/>' +
+    '<rect class="c-down" x="72" y="46" width="46" height="30" rx="3"/>' +
+    '<text class="g-label" x="150" y="30">上影線</text>' +
+    '<text class="g-label mut" x="150" y="66">實體</text>' +
+    '<text class="g-label" x="150" y="104">下影線</text></svg>',
+  gap:'<svg viewBox="0 0 260 120" aria-hidden="true">' +
+    '<rect class="g-zone" x="30" y="46" width="200" height="26"/>' +
+    '<line class="w-down" x1="80" x2="80" y1="72" y2="108" stroke-width="3"/>' +
+    '<rect class="c-down" x="58" y="76" width="44" height="28" rx="3"/>' +
+    '<line class="w-up" x1="180" x2="180" y1="12" y2="46" stroke-width="3"/>' +
+    '<rect class="c-up" x="158" y="16" width="44" height="26" rx="3"/>' +
+    '<text class="g-label" x="112" y="64">缺口</text></svg>',
+  neck:'<svg viewBox="0 0 260 120" aria-hidden="true">' +
+    '<polyline points="20,96 54,34 84,70 114,20 144,70 174,34 196,84" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linejoin="round"/>' +
+    '<line class="g-dash" x1="16" x2="244" y1="70" y2="70"/>' +
+    '<text class="g-label" x="206" y="75">頸線</text></svg>',
+  mid:'<svg viewBox="0 0 260 120" aria-hidden="true">' +
+    '<line class="w-down" x1="80" x2="80" y1="18" y2="102" stroke-width="3"/>' +
+    '<rect class="c-down" x="58" y="24" width="44" height="72" rx="3"/>' +
+    '<line class="w-up" x1="180" x2="180" y1="34" y2="100" stroke-width="3"/>' +
+    '<rect class="c-up" x="158" y="40" width="44" height="56" rx="3"/>' +
+    '<line class="g-dash" x1="30" x2="230" y1="60" y2="60"/>' +
+    '<text class="g-label" x="108" y="52">中點</text></svg>',
+  doji:'<svg viewBox="0 0 260 120" aria-hidden="true">' +
+    '<line class="w-up" x1="100" x2="100" y1="16" y2="104" stroke-width="3"/>' +
+    '<rect class="c-up" x="74" y="58" width="52" height="4" rx="2"/>' +
+    '<text class="g-label" x="142" y="64">開盤 ≈ 收盤</text></svg>',
+  ma:'<svg viewBox="0 0 260 120" aria-hidden="true">' +
+    '<rect class="c-up" x="34" y="72" width="26" height="30" rx="2"/><rect class="c-down" x="78" y="62" width="26" height="26" rx="2"/>' +
+    '<rect class="c-up" x="122" y="48" width="26" height="32" rx="2"/><rect class="c-up" x="166" y="34" width="26" height="30" rx="2"/>' +
+    '<rect class="c-down" x="206" y="28" width="26" height="24" rx="2"/>' +
+    '<polyline points="30,94 90,80 135,66 180,52 236,42" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round"/>' +
+    '<text class="g-label" x="196" y="104">均線</text></svg>',
+  vol:'<svg viewBox="0 0 260 120" aria-hidden="true">' +
+    '<rect class="vol-up" x="36" y="78" width="28" height="30" rx="2"/><rect class="vol-down" x="82" y="86" width="28" height="22" rx="2"/>' +
+    '<rect class="vol-up" x="128" y="70" width="28" height="38" rx="2"/><rect class="vol-up" x="174" y="26" width="28" height="82" rx="2"/>' +
+    '<text class="g-label" x="158" y="18">帶量</text></svg>',
+  priorHigh:'<svg viewBox="0 0 260 120" aria-hidden="true">' +
+    '<line class="g-dash" x1="16" x2="244" y1="26" y2="26"/>' +
+    '<rect class="c-up" x="52" y="34" width="30" height="44" rx="3"/>' +
+    '<line class="w-up" x1="67" x2="67" y1="26" y2="84" stroke-width="3"/>' +
+    '<rect class="c-down" x="112" y="52" width="30" height="36" rx="3"/>' +
+    '<line class="w-down" x1="127" x2="127" y1="46" y2="94" stroke-width="3"/>' +
+    '<rect class="c-up" x="172" y="62" width="30" height="30" rx="3"/>' +
+    '<line class="w-up" x1="187" x2="187" y1="56" y2="98" stroke-width="3"/>' +
+    '<text class="g-label" x="196" y="20">前高</text></svg>',
+  range:'<svg viewBox="0 0 260 120" aria-hidden="true">' +
+    '<rect class="g-zone" x="36" y="30" width="188" height="60"/>' +
+    '<line class="g-dash" x1="36" x2="224" y1="30" y2="30"/>' +
+    '<line class="g-dash" x1="36" x2="224" y1="90" y2="90"/>' +
+    '<polyline points="44,78 84,40 124,80 164,42 204,76" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linejoin="round"/>' +
+    '<text class="g-label" x="196" y="22">上緣</text>' +
+    '<text class="g-label" x="196" y="110">下緣</text></svg>',
+  retest:'<svg viewBox="0 0 260 120" aria-hidden="true">' +
+    '<line class="g-dash" x1="16" x2="244" y1="62" y2="62"/>' +
+    '<rect class="c-up" x="52" y="30" width="30" height="40" rx="3"/>' +
+    '<line class="w-up" x1="67" x2="67" y1="24" y2="76" stroke-width="3"/>' +
+    '<rect class="c-down" x="118" y="44" width="30" height="22" rx="3"/>' +
+    '<line class="w-down" x1="133" x2="133" y1="40" y2="64" stroke-width="3"/>' +
+    '<rect class="c-up" x="184" y="22" width="30" height="36" rx="3"/>' +
+    '<line class="w-up" x1="199" x2="199" y1="16" y2="64" stroke-width="3"/>' +
+    '<text class="g-label" x="104" y="104">回測守住頸線</text></svg>'
+};
+var TERMS = [
+  {t:"實體中點", d:"mid", desc:"前一根實體的正中間。收盤站上中點，代表收回一半以上。"},
+  {t:"上影線", d:"wick", desc:"價格衝上去又被打回來的範圍。影線越長，上方賣壓越大。"},
+  {t:"下影線", d:"wick", desc:"價格殺下去又被買回來的範圍。影線越長，下方買盤越強。"},
+  {t:"實體", d:"body", desc:"開盤價到收盤價之間的粗柱。實體越長，這一天的方向越明確。"},
+  {t:"影線", d:"wick", desc:"實體上下伸出的細線，代表價格衝過去又被打回來的範圍。"},
+  {t:"跳空", d:"gap", desc:"今天最低價比昨天最高價還高，或反過來。中間這段完全沒有成交，叫缺口，也叫窗。"},
+  {t:"頸線", d:"neck", desc:"型態的分界線。收盤站上或跌破頸線，方向才算確定。"},
+  {t:"十字線", d:"doji", desc:"開盤價幾乎等於收盤價，多空力道接近。與前一根跳空分離時，稱為十字星。"},
+  {t:"十字星", d:"doji", desc:"與前一根跳空分離的十字線，止漲或止跌意味更強。"},
+  {t:"中點", d:"mid", desc:"前一根實體的正中間。收盤站上中點，代表吃回一半以上。"},
+  {t:"均線", d:"ma", desc:"最近 N 天收盤價的平均，連成一條線。用來看趨勢方向和支撐壓力。"},
+  {t:"成交量", d:"vol", desc:"當天成交的股數，畫在圖下方。突破那根的量比平常大，突破比較可信。"},
+  {t:"前高", d:"priorHigh", desc:"往左找最近一次反彈的最高點。價格漲回這裡常遇到賣壓，先當壓力或目標看。"},
+  {t:"整理區", d:"range", desc:"價格在上緣和下緣之間來回的範圍。高度等於上緣減下緣，突破後把高度疊上去投影目標。"},
+  {t:"回測", d:"retest", desc:"突破後價格回來碰頸線。收盤守在頸線同側，突破比較可信；跌回頸線下方，突破失敗。"}
+];
+document.querySelectorAll("[data-diagram]").forEach(function(el){
+  el.innerHTML = DIAGRAMS[el.getAttribute("data-diagram")] || "";
+});
+var termPop = document.createElement("div");
+termPop.className = "term-pop";
+termPop.setAttribute("role", "tooltip");
+document.body.appendChild(termPop);
+var popFor = null, popTimer = null;
+function showPop(el){
+  var term = TERMS[+el.getAttribute("data-term")];
+  popFor = el;
+  termPop.innerHTML = '<div class="tp-title">' + term.t + '</div>' +
+    '<div class="tp-chart">' + DIAGRAMS[term.d] + '</div>' +
+    '<p class="tp-desc">' + term.desc + "</p>";
+  termPop.classList.add("show");
+  var r = el.getBoundingClientRect(), pw = termPop.offsetWidth, ph = termPop.offsetHeight;
+  var x = Math.max(12, Math.min(r.left + r.width / 2 - pw / 2, window.innerWidth - pw - 12));
+  var y = r.top - ph - 10;
+  if (y < 12) y = r.bottom + 10;
+  termPop.style.left = x + "px";
+  termPop.style.top = y + "px";
+}
+function hidePop(){ popFor = null; termPop.classList.remove("show"); }
+function bindTerm(el){
+  el.addEventListener("mouseenter", function(){ clearTimeout(popTimer); showPop(el); });
+  el.addEventListener("mouseleave", function(){ popTimer = setTimeout(hidePop, 160); });
+  el.addEventListener("focus", function(){ showPop(el); });
+  el.addEventListener("blur", hidePop);
+  el.addEventListener("click", function(ev){
+    ev.stopPropagation();
+    if (popFor === el && termPop.classList.contains("show")) hidePop(); else showPop(el);
+  });
+}
+termPop.addEventListener("mouseenter", function(){ clearTimeout(popTimer); });
+termPop.addEventListener("mouseleave", function(){ popTimer = setTimeout(hidePop, 160); });
+document.addEventListener("click", function(ev){ if (!termPop.contains(ev.target)) hidePop(); });
+document.addEventListener("keydown", function(ev){ if (ev.key === "Escape") hidePop(); });
+window.addEventListener("scroll", hidePop, {passive:true});
+var TERM_SKIP = "a,button,svg,h1,h2,h3,.nm,.badge,.aka,.method-title,.family-name,.ladder-t,.vt,.tf-name,.fname,.lt,.term,.quiz-question,.pair-label,.glossary b";
+function wrapTerms(root){
+  if (!root) return;
+  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: function(node){
+      if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+      var el = node.parentElement;
+      if (!el || el.closest(TERM_SKIP)) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  var nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(function(node){
+    var text = node.nodeValue, frag = null, rest = text;
+    while (rest){
+      var best = null, bestAt = -1, bestIdx = -1;
+      TERMS.forEach(function(term, ti){
+        var at = rest.indexOf(term.t);
+        if (at >= 0 && (bestAt < 0 || at < bestAt || (at === bestAt && term.t.length > best.t.length))){
+          best = term; bestAt = at; bestIdx = ti;
+        }
+      });
+      if (!best) break;
+      if (!frag) frag = document.createDocumentFragment();
+      if (bestAt > 0) frag.appendChild(document.createTextNode(rest.slice(0, bestAt)));
+      var span = document.createElement("span");
+      span.className = "term";
+      span.tabIndex = 0;
+      span.setAttribute("role", "button");
+      span.setAttribute("aria-label", best.t + "圖解");
+      span.setAttribute("data-term", bestIdx);
+      span.textContent = best.t;
+      bindTerm(span);
+      frag.appendChild(span);
+      rest = rest.slice(bestAt + best.t.length);
+    }
+    if (frag){
+      if (rest) frag.appendChild(document.createTextNode(rest));
+      node.parentNode.replaceChild(frag, node);
+    }
+  });
+}
+
 /* ---------- five methods, expanded ---------- */
 var METHODS = [
   {nm:"三山", ds:"高檔三次衝不過", badge:"▼ 看跌", badgeClass:"down",
-   summary:"高檔三次攻頂失敗，頸線是最後防線。",
+   summary:"高檔三次衝高失敗。頸線跌破後，三山成立。",
    main:{name:"三山", neck:38, candles:byId("sanshan").candles},
-   look:["<b>三個高點</b>：中間最高最典型，三峰等高也算。",
-         "<b>頸線</b>：兩次回檔低點連成的虛線，是多空分界。",
-         "沒跌破頸線之前，只是高檔盤整，<b>不算成立</b>。"],
+   look:["<b>三個高點</b>：中間最高最典型，三峰等高也算三山。",
+         "<b>頸線</b>：兩次回檔低點連成的虛線，圖右邊有標示。",
+         "收盤還在頸線上方時，先當高檔盤整，<b>三山還沒成立</b>。"],
    confirm:"收盤跌破頸線。之後反彈站不回頸線，弱勢更確定。",
-   fail:"收盤站上第三座山的高點，三山失敗，回到原本漲勢。",
+   fail:"收盤站上第三座山的高點，三山失敗，價格回到原本漲勢。",
    variants:[
-     {t:"雙山（M 頭）", d:"只有兩峰，判讀一樣：看頸線破不破。", neck:44,
+     {t:"雙山（M 頭）", d:"只有兩峰，判讀方法相同：看頸線破不破。", neck:44,
       candles:[[30,52,28,50,0],[50,72,48,64,0],[64,66,44,46,0],[46,70,44,68,0],[68,70,40,42,0]]},
-     {t:"三峰等高", d:"三次撞同一道天花板，箱型頂部。", neck:42,
+     {t:"三峰等高", d:"三次衝到同一個高點被擋住，像箱型頂部。", neck:42,
       candles:[[28,50,26,48,0],[48,72,46,58,0],[58,60,42,44,0],[44,72,42,58,0],[58,60,42,44,0],[44,72,42,56,0],[56,58,36,38,0]]},
-     {t:"未破頸線", d:"第三峰後又彈起來，還在頸線上方，先觀望。", neck:42,
+     {t:"未破頸線", d:"第三峰後又彈起來，收盤還在頸線上方，先觀望。", neck:42,
       candles:[[30,52,28,50,0],[50,66,48,56,0],[56,58,40,42,0],[42,76,40,66,0],[66,68,44,48,0],[48,68,46,66,0]]}
    ]},
   {nm:"三川", ds:"三根 K 看轉換", badge:"▲ 看漲／▼ 看跌", badgeClass:"up",
-   summary:"三川有兩義：三根 K 的轉換組合（晨星／暮星），與三山倒過來的逆三尊底。",
+   summary:"三川有兩種用法：一種是三根 K 的晨星和暮星，另一種是三山倒過來的逆三尊底。",
    main:{name:"三川明けの明星（晨星）", candles:byId("chenxing").candles},
-   look:["<b>三川明けの明星（晨星）</b>：長綠 → 跳空小實體（星）→ 長紅收回左邊實體中點以上，出現在低檔。",
-         "<b>三川宵の明星（暮星）</b>：鏡像出現在高檔，長紅 → 星 → 長綠跌回中點以下。",
-         "長週期把三山倒過來讀，就是<b>逆三尊底／W 底</b>，看頸線過不過。兩義並存，文獻各有主張。"],
-   confirm:"晨星下一根收盤站上影線高點；逆三尊底收盤站上頸線。暮星反過來。",
-   fail:"晨星跌破星的低點；逆三尊底跌破第三谷低點。暮星站上星的高點則警訊解除。",
+   look:["<b>晨星</b>出現在低檔：長綠 → 跳空小實體（星）→ 長紅收回左邊實體中點以上。",
+         "<b>暮星</b>出現在高檔，形狀鏡像：長紅 → 星 → 長綠跌回中點以下。",
+         "長週期把三山倒過來讀，就是<b>逆三尊底／W 底</b>，看收盤有沒有站上頸線。兩種用法在文獻裡都有。"],
+   confirm:"晨星：下一根收盤站上影線高點。逆三尊底：收盤站上頸線。暮星方向相反。",
+   fail:"晨星跌破星的低點就失效。逆三尊底跌破第三谷低點就失效。暮星站上星的高點，警訊解除。",
    variants:[
-     {t:"三川宵の明星（暮星）", d:"高檔鏡像：長紅、星、長綠。", candles:byId("huanghun").candles},
-     {t:"逆三尊底", d:"三次探底，中谷最低；突破頸線確認。", neck:62, candles:byId("sanchuan").candles},
-     {t:"雙川（W 底）", d:"只有兩谷，判讀一樣：看頸線過不過。", neck:60,
+     {t:"三川宵の明星（暮星）", d:"出現在高檔：長紅、星、長綠。", candles:byId("huanghun").candles},
+     {t:"逆三尊底", d:"三次探底，中間的谷最低。收盤突破頸線確認。", neck:62, candles:byId("sanchuan").candles},
+     {t:"雙川（W 底）", d:"只有兩谷，判讀方法相同：看頸線過不過。", neck:60,
       candles:[[70,72,48,50,0],[50,52,34,44,0],[44,62,42,60,0],[60,62,36,46,0],[46,72,44,70,0]]}
    ]},
   {nm:"三空", ds:"連跳空三次，過熱", badge:"● 過熱警訊", badgeClass:"wait",
-   summary:"連續三個跳空（窗）：傳統諺語「三空宜賣／宜買」，是過熱警訊，不是立刻反轉。",
+   summary:"連續三個跳空，傳統諺語說「三空宜賣／宜買」。這是過熱警訊，價格未必馬上反轉。",
    main:{name:"向上三空後停滯", candles:[[24,32,22,30,1],[36,50,34,48,0],[56,70,54,68,0],[76,90,74,88,0],[88,98,82,86,0]]},
-   look:["<b>跳空（窗）</b>：今天最低比昨天最高還高，中間完全沒碰到。",
-         "同方向連跳<b>三次</b>，代表買盤或賣盤已經失控加速。",
-         "也有文獻把三空讀作趨勢極強；共識是<b>停止追價／殺低</b>，等反轉 K 出現才動作，不逆勢摸頭。"],
+   look:["<b>跳空（窗）</b>：今天最低價比昨天最高價還高，中間完全沒有成交。",
+         "同方向連跳<b>三次</b>，買盤或賣盤加速過頭。",
+         "也有文獻把三空讀作趨勢極強。實務上先<b>停止追價和殺低</b>，等反轉 K 出現再動作，不要逆勢摸頭。"],
    confirm:"出現長上影、吞噬等反轉 K，或收盤回補最後一個缺口，過熱開始降溫。",
-   fail:"繼續帶量跳空收高，趨勢還沒停，逆勢單最危險。",
+   fail:"繼續帶量跳空收高，趨勢還沒停。這個時候做逆勢單最危險。",
    variants:[
-     {t:"向上三空", d:"連跳三次向上，漲太急，不要追。", candles:byId("sankong-up").candles},
-     {t:"向下三空", d:"連跳三次向下，跌太急，不要殺低。", candles:byId("sankong-down").candles},
+     {t:"向上三空", d:"連跳三次向上，漲得太急，不要追。", candles:byId("sankong-up").candles},
+     {t:"向下三空", d:"連跳三次向下，跌得太急，不要殺低。", candles:byId("sankong-down").candles},
      {t:"三空後反轉", d:"跳完三次被一根長綠 K 吞掉，轉弱確認。",
       candles:[[24,34,22,32,0],[38,52,36,50,0],[58,72,56,70,0],[78,92,76,90,0],[92,94,70,72,0]]}
    ]},
   {nm:"三兵", ds:"連三根同方向", badge:"▲ 順勢", badgeClass:"up",
-   summary:"連三根同方向、開在前一根實體內步步推進，隊形整齊才有力。",
+   summary:"連三根同方向，每根開在前一根實體裡面，收盤逐步推進。",
    main:{name:"紅三兵", candles:byId("sanbing").candles},
-   look:["每根開盤在前一根實體裡、<b>收盤一根比一根高</b>，步步墊高。",
-         "出現在<b>低檔或突破後</b>最有意義；高檔連三兵反而可能過熱。",
-         "實體縮小、上影變長，就是隊形開始散了。"],
+   look:["每根開盤在前一根實體裡面，<b>收盤一根比一根高</b>。",
+         "出現在<b>低檔或突破之後</b>最有意義。出現在高檔，連三兵可能代表過熱。",
+         "實體縮小、上影變長，推進力道開始減弱。"],
    confirm:"第四根續創新高，或回檔守住第三根的低點，攻勢延續。",
-   fail:"跌破第一根兵的開盤價，三兵起點失守，攻勢瓦解。",
+   fail:"跌破第一根的開盤價，三兵起點失守，攻勢結束。",
    variants:[
-     {t:"黑三兵（三烏鴉）", d:"高檔連三根綠 K，步步走低。", candles:byId("sanwuya").candles},
-     {t:"前進受阻", d:"實體縮小、上影變長，追價力道衰竭。", candles:byId("qianjin-shouzu").candles},
+     {t:"黑三兵（三烏鴉）", d:"高檔連三根綠 K，收盤一根比一根低。", candles:byId("sanwuya").candles},
+     {t:"前進受阻", d:"實體縮小、上影變長，追價力道減弱。", candles:byId("qianjin-shouzu").candles},
      {t:"停滯三兵", d:"長紅後兩根小紅擠在高點，推不動。", candles:byId("tingzhi-sanbing").candles}
    ]},
   {nm:"三法", ds:"休息後續原方向", badge:"● 延續", badgeClass:"wait",
-   summary:"三法本義是「買・賣・休」：該休息時休息。型態上是趨勢中途整理、不破第一根範圍，續原方向。",
+   summary:"三法的意思是「買・賣・休」。型態上是趨勢中途整理，價格留在第一根長 K 的範圍裡面，整理完續原方向。",
    main:{name:"上升三法", candles:byId("sanfa-up").candles},
-   look:["<b>第一根長 K 定方向</b>，中間小 K 逆向整理。",
-         "整理的小 K <b>不出第一根長 K 的範圍</b>；傳統以三根為型，根數略有增減的讀法亦常見。",
-         "最後一根同方向長 K 突破整理區，休息結束。"],
-   confirm:"收盤突破第一根的收盤價與整理高點（下降三法反過來）。",
-   fail:"整理期間收盤跌破第一根的低點，休息變反轉。",
+   look:["<b>第一根長 K 定方向</b>，中間的小 K 逆向整理。",
+         "整理的小 K <b>留在第一根長 K 的範圍裡面</b>。傳統以三根為型，根數略有增減也常見。",
+         "最後一根同方向長 K 突破整理區，整理結束。"],
+   confirm:"收盤突破第一根的收盤價和整理高點。下降三法方向相反。",
+   fail:"整理期間收盤跌破第一根的低點，整理變成反轉。",
    variants:[
-     {t:"下降三法", d:"下跌中途小漲三天不過高，再跌。", candles:byId("sanfa-down").candles},
-     {t:"整理只有兩根", d:"根數不是重點，範圍不破才是。",
+     {t:"下降三法", d:"下跌中途小漲三天，漲不過前高，再跌。", candles:byId("sanfa-down").candles},
+     {t:"整理只有兩根", d:"根數可以少一根，重點是價格留在第一根長 K 的範圍裡面。",
       candles:[[30,38,28,36,1],[36,72,34,70,0],[66,68,58,60,0],[60,62,54,56,0],[58,84,56,82,0]]},
      {t:"整理破底＝失敗", d:"小 K 跌破第一根低點，上升三法失效。",
       candles:[[30,38,28,36,1],[36,72,34,70,0],[66,68,56,58,0],[58,60,48,50,0],[50,52,34,36,0],[38,40,20,22,0]]}
@@ -1390,6 +1948,7 @@ function renderMethod(i){
       return '<div class="variant">' + chartSVG({name:v.t, candles:v.candles, neck:v.neck}, 260, 160) +
              '<div class="vt">' + v.t + '</div><div class="vd">' + v.d + "</div></div>";
     }).join("") + "</div>";
+  wrapTerms(methodPanel);
 }
 methodTabs.querySelectorAll("button").forEach(function(b){
   b.addEventListener("click", function(){ renderMethod(+b.getAttribute("data-method")); });
@@ -1405,19 +1964,19 @@ function readingCard(item, cls){
     '<p class="line">' + item.line + '</p><p class="where">' + item.where + "</p></article>";
 }
 var POSITIONS = [
-  {name:"低檔＝錘子線", signal:"up", where:"跌深之後出現", line:"殺下去被買回來，有人在低檔接。",
+  {name:"低檔＝錘子線", signal:"up", where:"跌深之後出現", line:"價格殺下去又被買回來，低檔有人承接。",
    candles:[[80,84,66,68,1],[68,72,52,54,1],[54,58,40,42,1],[40,48,12,47,0]]},
-  {name:"高檔＝吊人線", signal:"down", where:"漲多之後出現", line:"長相一模一樣，但高檔出現是警訊，等綠 K 確認。",
+  {name:"高檔＝吊人線", signal:"down", where:"漲多之後出現", line:"長相和錘子線相同，出現在高檔就是警訊。等綠 K 確認轉弱。",
    candles:[[26,40,24,38,1],[38,54,36,52,1],[52,66,50,64,1],[68,74,38,70,0]]},
-  {name:"盤整中＝普通下影", signal:"wait", where:"區間中間出現", line:"沒有趨勢可反轉，只是一次盤中震盪，訊號最弱。",
+  {name:"盤整中＝普通下影", signal:"wait", where:"區間中間出現", line:"區間中間沒有趨勢可以反轉，這根下影只是盤中震盪，參考價值最低。",
    candles:[[52,60,48,58,1],[58,62,48,50,1],[50,60,46,58,1],[56,60,30,57,0]]}
 ];
 var CONTEXTS = [
-  {name:"順勢回檔", signal:"up", where:"上升趨勢裡回檔", line:"回檔不破前低、出現錘子或吞噬，是續漲機會。",
+  {name:"順勢回檔", signal:"up", where:"上升趨勢裡回檔", line:"回檔守住前低，出現錘子或吞噬，可以找續漲機會。",
    candles:[[30,42,28,40,1],[40,54,38,52,1],[52,66,50,64,1],[62,64,52,54,1],[54,56,44,53,0],[56,74,54,72,0]]},
-  {name:"逆勢反彈", signal:"down", where:"下跌趨勢裡反彈", line:"反彈撞到壓力、出現流星線（射擊之星）或空頭吞噬，多半是反彈結束。",
+  {name:"逆勢反彈", signal:"down", where:"下跌趨勢裡反彈", line:"反彈撞到壓力，出現流星線或空頭吞噬，反彈通常結束。",
    candles:[[78,82,66,68,1],[68,70,54,56,1],[56,58,42,44,1],[46,58,44,56,1],[60,84,58,62,0],[60,62,40,42,0]]},
-  {name:"盤整區間", signal:"wait", where:"均線糾結、價格橫走", line:"區間中間的型態價值低，靠近上緣防假突破、下緣防假跌破。",
+  {name:"盤整區間", signal:"wait", where:"均線糾結、價格橫走", line:"區間中間的型態參考價值低。靠近上緣要防假突破，靠近下緣要防假跌破。",
    candles:[[52,60,48,58,0],[58,62,48,50,0],[50,60,46,58,0],[58,64,50,52,0],[52,62,48,60,0],[60,64,50,54,0]]}
 ];
 document.getElementById("positionGrid").innerHTML = POSITIONS.map(function(p){ return readingCard(p, "position-card"); }).join("");
@@ -1425,23 +1984,41 @@ document.getElementById("contextGrid").innerHTML = CONTEXTS.map(function(p){ ret
 
 /* ---------- confirmation / invalidation ---------- */
 var CONFIRMS = [
-  {title:"低檔反轉（晨星、吞噬）", sub:"星出現了，還要看右邊與下一根。",
-   ok:{d:"下一根收盤站上影線高點，確認。", candles:[[58,60,32,34,0],[26,32,16,28,0],[34,62,32,44,0],[48,72,46,70,0]]},
-   no:{d:"跌破星的低點，晨星失敗。", candles:[[58,60,32,34,0],[26,32,16,28,0],[34,62,32,44,0],[42,44,14,18,0]]}},
-  {title:"高檔反轉（黃昏之星、吊人）", sub:"警訊先亮黃燈，確認了才算轉弱。",
-   ok:{d:"下一根綠 K 收盤跌破型態低點，確認。", candles:[[42,72,40,70,0],[76,84,68,74,0],[68,70,44,46,0],[44,46,24,26,0]]},
-   no:{d:"又收盤站上型態高點，警訊解除。", candles:[[42,72,40,70,0],[76,84,68,74,0],[68,70,44,46,0],[50,88,48,86,0]]}},
-  {title:"頸線突破（三山、三川）", sub:"頸線是分界，收盤越線才算表態。",
-   ok:{d:"收盤跌破頸線，反彈不過頸線。", neck:44, candles:[[30,64,28,58,0],[58,60,44,46,0],[46,66,44,60,0],[60,62,38,40,0],[42,46,36,38,0]]},
-   no:{d:"跌破後又收盤站回頸線，假跌破。", neck:44, candles:[[30,64,28,58,0],[58,60,44,46,0],[46,66,44,60,0],[60,62,38,40,0],[42,58,40,56,0]]}},
-  {title:"延續型態（三法、三兵）", sub:"休息不破範圍，突破才續走。",
-   ok:{d:"收盤突破整理高點，休息結束續漲。", candles:[[34,72,32,70,0],[66,68,58,60,0],[60,62,54,56,0],[58,84,56,82,0]]},
-   no:{d:"整理跌破第一根低點，延續失敗。", candles:[[34,72,32,70,0],[66,68,56,58,0],[58,60,46,48,0],[48,50,28,30,0]]}}
+  {title:"低檔反轉（晨星、吞噬）", sub:"星出現後，看下一根收盤。",
+   ok:{d:"確認根收盤 70，站上右邊影線高點 62。", chart:{name:"晨星確認根站上影線高點",
+     candles:[[58,60,32,34,0],[26,32,16,28,0],[34,62,32,44,0],[48,72,46,70,0]],
+     levels:[{v:62,label:"影線高點62",cls:"entry"}], pills:[{i:3,text:"確認根"}]}},
+   no:{d:"收盤 14 跌破星的低點 16，晨星失敗。", chart:{name:"晨星跌破星的低點",
+     candles:[[58,60,32,34,0],[26,32,16,28,0],[34,62,32,44,0],[42,44,12,14,0]],
+     levels:[{v:16,label:"星低點16",cls:"stop"}], pills:[{i:3,text:"失效根",place:"bottom",cls:"stop"}]}}},
+  {title:"高檔反轉（黃昏之星、吊人）", sub:"警訊出現後，看下一根收盤。",
+   ok:{d:"確認根收盤 26，跌破型態低點 44。", chart:{name:"黃昏之星確認根跌破型態低點",
+     candles:[[42,72,40,70,0],[76,84,68,74,0],[68,70,44,46,0],[44,46,24,26,0]],
+     levels:[{v:44,label:"型態低點44",cls:"stop"}], pills:[{i:3,text:"確認根",place:"bottom",cls:"stop"}]}},
+   no:{d:"收盤 86 站上型態高點 84，警訊解除。", chart:{name:"黃昏之星站上型態高點",
+     candles:[[42,72,40,70,0],[76,84,68,74,0],[68,70,44,46,0],[50,88,48,86,0]],
+     levels:[{v:84,label:"型態高點84",cls:"target"}], pills:[{i:3,text:"警訊解除",cls:"target"}]}}},
+  {title:"頸線突破（三山、三川）", sub:"看收盤有沒有越過頸線。",
+   ok:{d:"收盤 40 跌破頸線 44，之後反彈收 38，站不回頸線。", chart:{name:"三山跌破頸線",
+     candles:[[30,64,28,58,0],[58,60,44,46,0],[46,66,44,60,0],[60,62,38,40,0],[42,46,36,38,0]],
+     levels:[{v:44,label:"頸線44",cls:"entry"}], pills:[{i:3,text:"跌破根",place:"bottom",cls:"stop"}]}},
+   no:{d:"跌破後收盤 56 站回頸線 44，這次跌破不成立。", chart:{name:"跌破頸線後站回",
+     candles:[[30,64,28,58,0],[58,60,44,46,0],[46,66,44,60,0],[60,62,38,40,0],[42,58,40,56,0]],
+     levels:[{v:44,label:"頸線44",cls:"entry"}], pills:[{i:4,text:"站回根"}]}}},
+  {title:"延續型態（三法、三兵）", sub:"看整理區守不守得住。",
+   ok:{d:"突破根收盤 82，站上整理高點 68，續漲。", chart:{name:"上升三法突破整理高點",
+     candles:[[34,72,32,70,0],[66,68,58,60,0],[60,62,54,56,0],[58,84,56,82,0]],
+     levels:[{v:68,label:"整理高點68",cls:"entry"}],
+     zones:[{i0:1,i1:2,label:"整理"}], pills:[{i:3,text:"突破根"}]}},
+   no:{d:"收盤 30 跌破第一根低點 32，整理失敗。", chart:{name:"上升三法跌破第一根低點",
+     candles:[[34,72,32,70,0],[66,68,56,58,0],[58,60,46,48,0],[48,50,28,30,0]],
+     levels:[{v:32,label:"第一根低點32",cls:"stop"}],
+     zones:[{i0:1,i1:2,label:"整理"}], pills:[{i:3,text:"跌破根",place:"bottom",cls:"stop"}]}}}
 ];
 document.getElementById("confirmGrid").innerHTML = CONFIRMS.map(function(c){
   function outcome(o, ok){
     return '<div class="outcome"><span class="ot ' + (ok ? "ok" : "no") + '">' + (ok ? "✓ 確認" : "✕ 失效") + "</span>" +
-      chartSVG({name:c.title + (ok ? "確認" : "失效"), candles:o.candles, neck:c.neck}, 240, 150) +
+      annoChartSVG(o.chart, 320, 200) +
       '<div class="od">' + o.d + "</div></div>";
   }
   return '<article class="confirm-card"><h3>' + c.title + '</h3><p class="csub2">' + c.sub + "</p>" +
@@ -1482,83 +2059,83 @@ Array.prototype.forEach.call(document.querySelectorAll(".tf-strip"), function(el
 /* ---------- buy points vs no-buy (illustrative price paths) ----------
    Candle data: [open, high, low, close, volume] */
 var BUY_POINTS = [
-  {name:"買點一・帶量突破整理區", mark:15, markLabel:"買點",
-   aria:"整理區橫盤後一根帶量長紅突破頸線，隔天回測頸線守住，標記處為買點",
-   line:"整理越久、突破越有力；買的是確認，不是預測。",
-   levels:[{v:62, label:"頸線（整理上緣）", anchor:"start", dy:-6}],
+  {name:"買點一・帶量突破整理區", marks:[{i:14,label:"突破根"},{i:15,label:"回測（買點）",dy:30,anchor:"end"}],
+   aria:"整理區橫盤後，突破根帶量收上頸線62，隔天回測根收盤64守住頸線，回測根是買點",
+   line:"整理越久，突破後通常走得越遠。進場時機看突破根和回測根的收盤。",
+   levels:[{v:62, label:"頸線62", anchor:"start", dy:-6}],
    candles:[[52,56,50,54,50],[54,60,53,58,55],[58,59,51,53,48],[53,61,52,59,58],
             [59,60,52,54,45],[54,62,53,60,60],[60,61,53,55,46],[55,61,54,59,54],
             [59,60,52,54,44],[54,60,53,58,52],[58,59,53,55,45],[55,62,54,60,58],
             [60,61,54,56,47],[56,61,55,59,52],[59,72,58,70,140],[70,71,62,64,70],
             [64,70,63,68,85],[68,75,67,73,95]],
-   checks:["<b>收盤站上頸線</b>：整理區上緣被收盤突破，不是盤中衝過去又跌回。",
-           "<b>突破帶量</b>：突破那根的量，明顯大於整理期間（看下方柱體）。",
-           "<b>回測不破</b>：隔天回踩頸線守住（圖中標記），或續強不回頭。"],
-   foot:"<b>失效：</b>收盤跌回頸線下方＝假突破。停損放頸線下，不凹單等它回來。"},
-  {name:"買點二・回檔到均線守住", mark:16, markLabel:"買點",
-   aria:"上升趨勢回檔到均線區，成交量縮小、守住支撐後出現長紅 K，標記處為買點",
-   line:"漲勢休息時買，不在噴出時追。",
-   levels:[{v:69, label:"均線支撐區", anchor:"start", dy:16}],
+   checks:["<b>突破根</b>收盤 70，站上頸線 62。盤中衝過去、收盤跌回來的不算。",
+           "<b>突破帶量</b>：突破根的量明顯大於整理期間，看圖下方柱體。",
+           "<b>回測根</b>隔天低點碰到頸線 62，收盤 64 守住。進場價用 64 估。"],
+   foot:"<b>失效：</b>收盤跌回頸線 62 下方，突破失敗。停損放在頸線下方，到了就出場。"},
+  {name:"買點二・回檔到均線守住", marks:[{i:15,label:"止跌根"},{i:16,label:"進場（買點）",dy:28,anchor:"end"}],
+   aria:"上升趨勢回檔到均線區，量縮守住支撐69，止跌根之後的長紅是進場根",
+   line:"漲勢回檔休息時買，噴出時不要追。",
+   levels:[{v:69, label:"均線支撐區69", anchor:"start", dy:16}],
    candles:[[40,45,39,43,70],[43,48,42,46,72],[46,51,45,49,75],[49,54,48,52,70],
             [52,57,51,55,80],[55,60,54,58,76],[58,63,57,61,84],[61,66,60,64,80],
             [64,69,63,67,88],[67,72,66,70,84],[70,76,69,74,95],[74,80,73,78,100],
             [78,79,73,75,58],[75,76,71,73,50],[73,74,69,71,44],[71,73,68,72,38],
             [72,80,71,78,88],[78,85,77,83,96]],
-   checks:["<b>大趨勢向上</b>：均線往上、價格在均線上方，回檔只是休息。",
-           "<b>回檔量縮守住</b>：跌到均線區量先縮小，收盤不破支撐。",
-           "<b>止跌長紅出現</b>：守住後出現長紅 K（圖中標記）才進，不在下跌途中先接。"],
-   foot:"<b>失效：</b>收盤跌破均線與回檔低點＝支撐失守。停損放支撐下方，等下一層支撐再評估。"},
-  {name:"買點三・低檔反轉確認", mark:13, markLabel:"買點",
-   aria:"下跌趨勢低檔出現晨星，右邊長紅收過左邊開盤，下一根收盤站上確認價，標記處為買點",
-   line:"型態成立還不夠，下一根站上確認價才進。",
-   levels:[{v:60, label:"確認價（影線高點）", anchor:"start", dy:16}],
+   checks:["<b>大趨勢向上</b>：均線往上，價格在均線上方，回檔屬於休息。",
+           "<b>回檔量縮守住</b>：價格跌到均線區，量先縮小，收盤守在支撐區 69 上方。",
+           "<b>進場根</b>：止跌根之後出現長紅，收盤 78 才進場。下跌途中不要先接。"],
+   foot:"<b>失效：</b>收盤跌破均線和回檔低點，支撐失守。停損放在支撐下方，等下一層支撐再評估。"},
+  {name:"買點三・低檔反轉確認", marks:[{i:11,label:"星",dy:6},{i:12,label:"右邊長紅",dy:20},{i:13,label:"確認（買點）",dy:44,anchor:"end"}],
+   aria:"下跌趨勢低檔出現晨星，右邊長紅收過左邊開盤，確認根收盤站上確認價60，確認根是買點",
+   line:"晨星成立後，還要等確認根收盤站上確認價。",
+   levels:[{v:60, label:"確認價60", anchor:"start", dy:16}],
    candles:[[94,96,90,92,80],[92,94,86,88,85],[88,90,82,84,90],[84,86,78,80,88],
             [80,83,74,76,92],[76,78,70,72,90],[72,75,66,68,95],[68,70,62,64,92],
             [64,67,58,60,98],[60,62,54,56,100],[56,58,42,44,115],[42,46,38,44,60],
             [46,60,45,58,95],[58,66,57,64,105],[64,72,63,70,90]],
    checks:["<b>型態在低檔</b>：晨星、吞噬、錘子出現在跌深之後才有意義。",
-           "<b>右邊收得夠高</b>：晨星右邊收過左邊實體中點、最好收過開盤。",
-           "<b>下一根確認</b>：收盤站上確認價（圖中標記）才進，不在型態當天搶。"],
-   foot:"<b>失效：</b>跌破星的低點／型態低點＝反轉失敗。停損放型態低點下；上方均線壓力還在，部位別一次下滿。"}
+           "<b>右邊收得夠高</b>：右邊長紅收過左邊實體中點，最好收過左邊開盤。",
+           "<b>確認根</b>收盤 64，站上確認價 60 才進場。型態完成當天不要搶。"],
+   foot:"<b>失效：</b>跌破星的低點，反轉失敗。停損放在型態低點下方。上方還有均線壓力，部位不要一次下滿。"}
 ];
 var NO_BUY = [
-  {name:"不買一・追高", mark:14, markLabel:"現在",
-   aria:"股價短線垂直噴出、遠離均線，最後一根留長上影且量縮，上方是前高壓力，標記處為現在位置",
-   line:"方向可能沒錯，錯的是位置：現在買，賺賠比最差。",
-   levels:[{v:106, label:"前高壓力", anchor:"start", dy:-6}],
+  {name:"不買一・追高", mark:14, markLabel:"現在這根",
+   aria:"股價短線垂直噴出、遠離均線，現在這根留長上影且量縮，上方前高106",
+   line:"方向可能正確，位置太差。現在買，往上空間小，停損距離大。",
+   levels:[{v:106, label:"前高106", anchor:"start", dy:-6}],
    candles:[[36,40,35,38,55],[38,42,37,40,58],[40,44,39,42,60],[42,47,41,45,65],
             [45,50,44,48,70],[48,54,47,52,75],[52,58,51,56,82],[56,63,55,61,90],
             [61,68,60,66,98],[66,74,65,72,105],[72,80,71,78,115],[78,86,77,84,125],
             [84,92,83,90,140],[90,98,88,95,160],[95,106,90,99,75]],
-   checks:["<b>離均線太遠</b>：短線噴出、乖離過大，一回檔到均線就是一大段。",
-           "<b>上方就是前高</b>：往上空間有限，往下停損卻要放很遠。",
-           "<b>量能跟不上</b>：爆量後量縮、留長上影，追價力道在衰減。"],
-   foot:"<b>等它變成買點：</b>回檔到均線守住、量縮止跌（買點二），或帶量突破前高並收盤站穩（買點一）。中間這段，不追。"},
-  {name:"不買二・接下跌刀", mark:12, markLabel:"現在",
-   aria:"下跌趨勢中均線往下壓，價格在均線下方，最後一根小紅 K 反彈但沒有止跌型態，標記處為現在位置",
-   line:"跌勢還沒停，第一根反彈多半只是喘息。",
+   checks:["<b>離均線太遠</b>：短線噴出，乖離過大。一回檔到均線，就是一大段跌幅。",
+           "<b>上方就是前高 106</b>：往上空間有限，停損卻要放得很遠。",
+           "<b>量能跟不上</b>：爆量後量縮，現在這根留長上影，追價力道減弱。"],
+   foot:"<b>等買點出現：</b>回檔到均線守住、量縮止跌（買點二），或帶量突破前高 106 並收盤站穩（買點一）。中間這段不要追。"},
+  {name:"不買二・接下跌刀", mark:12, markLabel:"現在這根",
+   aria:"下跌趨勢中均線往下壓，價格在均線下方，現在這根小紅K反彈，還沒有止跌型態",
+   line:"跌勢還沒停，第一根反彈通常只是喘息。",
    levels:[],
    candles:[[96,98,90,92,85],[92,94,86,88,88],[88,91,82,84,90],[84,86,78,80,92],
             [80,83,74,76,95],[76,78,70,72,90],[72,75,66,68,98],[68,70,62,64,100],
             [64,67,58,60,105],[60,62,54,56,110],[56,59,50,52,115],[52,54,46,48,120],
             [48,55,47,53,55]],
-   checks:["<b>均線往下壓</b>：價格在均線下方、均線方向向下，趨勢還是空方。",
-           "<b>沒有止跌型態</b>：一根小紅 K 不算底部，便宜不是買進的理由。",
-           "<b>低點還會更低</b>：現在進場，停損放哪都容易被掃掉。"],
-   foot:"<b>等它變成買點：</b>低檔出現晨星／吞噬、下一根站上確認價（買點三），或築底完成、突破頸線（買點一）。"},
-  {name:"不買三・盤整中間", mark:13, markLabel:"現在",
-   aria:"價格在區間上下緣之間橫盤，均線糾結，最後一根停在區間中間，標記處為現在位置",
-   line:"中間買最尷尬：上方壓力近、下方支撐遠。",
-   levels:[{v:66, label:"區間上緣", anchor:"start", dy:-6},
-           {v:48, label:"區間下緣", anchor:"end", dy:-6}],
+   checks:["<b>均線往下壓</b>：價格在均線下方，均線方向向下，趨勢偏空。",
+           "<b>沒有止跌型態</b>：一根小紅 K 還構不成底部。價格便宜，本身不構成買進理由。",
+           "<b>低點還會更低</b>：現在進場，停損放在哪裡都容易被觸發。"],
+   foot:"<b>等買點出現：</b>低檔出現晨星或吞噬，確認根站上確認價（買點三）；或築底完成、突破頸線（買點一）。"},
+  {name:"不買三・盤整中間", mark:13, markLabel:"現在這根",
+   aria:"價格在區間上緣66和下緣48之間橫盤，均線糾結，現在這根停在區間中間",
+   line:"在區間中間買，上方壓力近，下方支撐遠。",
+   levels:[{v:66, label:"區間上緣66", anchor:"start", dy:-6},
+           {v:48, label:"區間下緣48", anchor:"end", dy:-6}],
    candles:[[54,60,52,58,50],[58,64,56,62,55],[62,64,55,57,48],[57,59,50,52,52],
             [52,58,50,56,46],[56,63,54,61,54],[61,65,58,60,50],[60,62,53,55,47],
             [55,57,49,51,50],[51,57,50,55,45],[55,62,53,60,53],[60,64,57,59,49],
             [59,61,54,56,46],[56,60,54,58,48]],
-   checks:["<b>方向未明</b>：均線糾結、價格橫走，型態在中間價值最低。",
-           "<b>賺賠比差</b>：往上先撞區間上緣，往下要跌到下緣才知道錯。",
-           "<b>假訊號多</b>：盤整裡的突破與跌破，常常隔天就翻回來。"],
-   foot:"<b>等它變成買點：</b>靠近下緣守住止跌再考慮，或帶量突破上緣、收盤站穩（買點一）。在中間，就等。"}
+   checks:["<b>方向未明</b>：均線糾結，價格橫走。型態出現在區間中間，參考價值最低。",
+           "<b>賺賠比差</b>：往上先撞區間上緣 66，往下要跌到下緣 48 才知道判斷錯誤。",
+           "<b>假訊號多</b>：盤整裡的突破和跌破，常常隔天就翻回來。"],
+   foot:"<b>等買點出現：</b>靠近下緣 48 守住止跌再考慮，或帶量突破上緣 66、收盤站穩（買點一）。價格在中間時先等。"}
 ];
 function buySVG(item, kind){
   var w = 340, h = 238, padX = 16, priceTop = 30, priceH = 138, volTop = 196, volH = 34;
@@ -1595,8 +2172,6 @@ function buySVG(item, kind){
   item.levels.forEach(function(l){
     var ly = Y(l.v);
     s += '<line class="level-line" x1="' + padX + '" x2="' + (w - padX) + '" y1="' + ly.toFixed(1) + '" y2="' + ly.toFixed(1) + '"/>';
-    s += '<text class="level-text" x="' + (l.anchor === "end" ? w - padX : padX) + '" y="' + (ly + l.dy).toFixed(1) +
-         '" text-anchor="' + l.anchor + '">' + l.label + "</text>";
   });
   cs.forEach(function(k, i){
     var cls = k[3] >= k[0] ? "up" : "down";
@@ -1606,11 +2181,20 @@ function buySVG(item, kind){
     s += '<rect class="c-' + cls + '" x="' + (X(i) - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) +
          '" width="' + bw.toFixed(1) + '" height="' + Math.max(bot - top, 2.5).toFixed(1) + '" rx="2"/>';
   });
-  var mk = cs[item.mark], mx = X(item.mark), my = Y(mk[1]);
-  s += '<polygon class="mark-' + kind + '" points="' + mx.toFixed(1) + "," + (my - 5).toFixed(1) + " " +
-       (mx - 7).toFixed(1) + "," + (my - 15).toFixed(1) + " " + (mx + 7).toFixed(1) + "," + (my - 15).toFixed(1) + '"/>';
-  s += '<text class="mark-text ' + kind + '" x="' + mx.toFixed(1) + '" y="' + (my - 20).toFixed(1) +
-       '" text-anchor="middle">' + item.markLabel + "</text>";
+  item.levels.forEach(function(l){
+    s += '<text class="level-text" x="' + (l.anchor === "end" ? w - padX : padX) + '" y="' + (Y(l.v) + l.dy).toFixed(1) +
+         '" text-anchor="' + l.anchor + '">' + l.label + "</text>";
+  });
+  var marks = item.marks || [{i:item.mark, label:item.markLabel}];
+  marks.forEach(function(m){
+    var mk = cs[m.i], mx = X(m.i), my = Y(mk[1]) - (m.dy || 0);
+    var anchor = m.anchor || (mx > w - 70 ? "end" : (mx < 70 ? "start" : "middle"));
+    var tx = anchor === "end" ? w - padX : (anchor === "start" ? padX : mx);
+    s += '<polygon class="mark-' + kind + '" points="' + mx.toFixed(1) + "," + (Y(mk[1]) - 5).toFixed(1) + " " +
+         (mx - 7).toFixed(1) + "," + (my - 15).toFixed(1) + " " + (mx + 7).toFixed(1) + "," + (my - 15).toFixed(1) + '"/>';
+    s += '<text class="mark-text ' + kind + '" x="' + tx.toFixed(1) + '" y="' + (my - 20).toFixed(1) +
+         '" text-anchor="' + anchor + '">' + m.label + "</text>";
+  });
   return s + "</svg>";
 }
 function buyCard(item, kind){
@@ -1626,15 +2210,15 @@ document.getElementById("buyGrid").innerHTML = BUY_POINTS.map(function(p){ retur
 document.getElementById("nobuyGrid").innerHTML = NO_BUY.map(function(p){ return buyCard(p, "wait"); }).join("");
 
 /* ---------- signal purity compare + scorer (supplement, not Sakata) ---------- */
-var SIGNAL_PURE = {mark:11, markLabel:"確認",
-  aria:"下跌後低檔晨星：星的成交量縮小，右邊長紅帶量收過確認價，下一根守住",
-  levels:[{v:64, label:"確認價", anchor:"start", dy:-6}],
+var SIGNAL_PURE = {marks:[{i:9,label:"星",dy:6},{i:10,label:"右邊長紅",dy:20},{i:11,label:"確認根",dy:44,anchor:"end"}],
+  aria:"下跌後低檔晨星：星的量縮小，右邊長紅帶量，確認根收盤站上確認價64",
+  levels:[{v:64, label:"確認價64", anchor:"start", dy:-6}],
   candles:[[96,98,90,92,62],[92,94,86,88,66],[88,90,82,84,70],[84,86,78,80,75],[80,82,74,76,80],[76,78,70,72,85],
            [72,74,66,68,90],[68,70,62,64,95],[64,66,52,54,120],[50,54,46,52,45],
            [54,68,53,66,150],[66,72,64,70,110]]};
-var SIGNAL_NOISE = {mark:10, markLabel:"現在",
-  aria:"盤整區間中間出現晨星樣子的型態，反彈無量，上方接近區間上緣",
-  levels:[{v:66, label:"區間上緣", anchor:"start", dy:-6}],
+var SIGNAL_NOISE = {marks:[{i:9,label:"星",dy:6},{i:10,label:"現在這根",dy:26,anchor:"end"}],
+  aria:"盤整區間中間出現晨星，現在這根反彈無量，上方接近區間上緣66",
+  levels:[{v:66, label:"區間上緣66", anchor:"start", dy:-6}],
   candles:[[54,60,52,58,48],[58,64,56,62,50],[62,64,55,57,46],[57,59,50,52,48],
            [52,58,50,56,44],[56,63,54,61,47],[61,63,56,58,45],[58,60,52,54,46],
            [54,56,48,50,52],[47,50,45,49,40],[50,58,49,57,48],[57,59,54,56,42]]};
@@ -1652,17 +2236,17 @@ document.getElementById("signalNoise").innerHTML = buySVG(SIGNAL_NOISE, "wait");
   function render(){
     var n = btns.filter(function(b){ return b.getAttribute("aria-pressed") === "true"; }).length;
     if (!on("pos")){
-      verdict.textContent = "結論：放棄（" + n + "／5）";
-      note.textContent = "位置不過關有否決權：區間中間的型態不用算三價。等它到區間下緣止跌、或帶量突破上緣，變成買點再重新篩。";
+      verdict.textContent = "結論：放棄（" + n + "／5，位置不過關）";
+      note.textContent = "位置這一項有否決權。區間中間的型態先不算三價，等價格到區間下緣止跌，或帶量突破上緣，再重新篩選。";
     } else if (n >= 4){
-      verdict.textContent = "結論：純度高，進入三價（" + n + "／5）";
-      note.textContent = "值得算觸發、失效、目標。R ≥ 1.5 才進場，部位正常；純度高不代表可以追價，位置變差 R 就變差。";
+      verdict.textContent = "結論：條件齊全，進入三價（" + n + "／5）";
+      note.textContent = "可以算觸發價、停損和目標。R ≥ 1.5 才進場。條件齊全也要看價格位置，追高會讓 R 變差。";
     } else if (n === 3){
       verdict.textContent = "結論：及格，進入三價但門檻提高（3／5）";
-      note.textContent = "可以算三價，但 R 要更好（接近 2）或部位減半。缺的那兩項，寫明等什麼補上、期限多久，逾期作廢。";
+      note.textContent = "可以算三價，R 要接近 2，或部位減半。缺的兩項寫明等什麼條件補上、期限多久，逾期作廢。";
     } else {
-      verdict.textContent = "結論：雜訊偏多，放棄或等確認（" + n + "／5）";
-      note.textContent = "位置雖對，佐證太少。等下一根確認、量出來，或週期放大到日 K 再篩一次；等不到就放棄，不硬湊理由。";
+      verdict.textContent = "結論：條件不足，放棄或等確認（" + n + "／5）";
+      note.textContent = "位置正確，佐證太少。等下一根確認、成交量放大，或改用日 K 再篩一次。等不到就放棄。";
     }
   }
   btns.forEach(function(b){
@@ -1692,19 +2276,19 @@ document.getElementById("signalNoise").innerHTML = buySVG(SIGNAL_NOISE, "wait");
     warn.hidden = true;
     if (!(entry > 0) || !(stop > 0) || !(target > 0)){
       verdict.textContent = "先填三個價";
-      plan.textContent = "進場、停損、目標缺一不可：缺目標就沒有 R，缺停損就沒有風險定義。";
+      plan.textContent = "進場、停損、目標三個價都要填。缺目標算不出 R，缺停損算不出風險。";
       return;
     }
     if (stop >= entry){
       warn.hidden = false;
-      warn.textContent = "停損必須低於進場價（做多）。停損定不出來，代表型態沒有失效點——不做。";
+      warn.textContent = "做多時停損必須低於進場價。停損定不出來，代表找不到失效點，先不要做。";
       verdict.textContent = "不做：沒有失效點";
       plan.textContent = "";
       return;
     }
     if (target <= entry){
       warn.hidden = false;
-      warn.textContent = "目標必須高於進場價。上方沒有空間，這筆不成立。";
+      warn.textContent = "目標必須高於進場價。上方沒有空間，這筆交易不成立。";
       verdict.textContent = "不做：沒有獲利空間";
       plan.textContent = "";
       return;
@@ -1724,12 +2308,12 @@ document.getElementById("signalNoise").innerHTML = buySVG(SIGNAL_NOISE, "wait");
     else if (R < 2) action = "可小量：R ＝ " + fmt(R);
     else action = "好買點：R ＝ " + fmt(R);
     verdict.textContent = action;
-    verdict.style.color = R < 1 ? "var(--down)" : (R < 1.5 ? "var(--wait)" : "var(--accent)");
-    var advice = R < 1 ? "賺賠比倒掛，等回檔讓停損變近、或放棄。"
-      : R < 1.5 ? "等更好位置：回檔守住再進，R 拉到 1.5 以上再動手。"
-      : "三價齊全才執行；未觸發前不預買，觸發後照計畫走。";
+    verdict.style.color = R >= 1.5 ? "var(--accent)" : "var(--ink)";
+    var advice = R < 1 ? "往上空間比風險還小。等回檔讓停損變近，或放棄這筆。"
+      : R < 1.5 ? "等更好的位置：回檔守住再進，R 拉到 1.5 以上再動手。"
+      : "三個價齊全才執行。觸發前不要預先買進，觸發後照計畫走。";
     plan.textContent =
-      "交易計畫（事前寫好，不事後改口）\n" +
+      "交易計畫\n" +
       "進場：收盤站上 " + fmt(entry) + " 才買" + (shares > 0 ? " " + shares.toLocaleString("zh-TW") + " 股" : "") + "\n" +
       "停損：跌破 " + fmt(stop) + " 無條件出場（風險 " + fmt(risk) + " 元/股）\n" +
       "目標：" + fmt(target) + " 先減碼，餘倉移動停損\n" +
@@ -1751,36 +2335,249 @@ document.getElementById("signalNoise").innerHTML = buySVG(SIGNAL_NOISE, "wait");
   calc();
 })();
 
+
+/* ---------- three prices + pattern families (part 2) ---------- */
+var MORNING_STAR = {
+  name:"三價示意：低檔晨星，標出前高、星的低點與確認根",
+  candles:[[86,90,84,88,1],[88,89,78,80,1],[80,82,68,70,1],[70,72,54,56,0],
+           [53,55,50,52,0],[56,66,55,64,0],[64,70,63,68,0]],
+  vol:[70,80,90,120,45,130,110],
+  levels:[{v:90,label:"目標90",cls:"target"},{v:66,label:"進場觸發66",cls:"entry"},
+          {v:50,label:"停損50",cls:"stop"}],
+  zones:[{i0:3,i1:5,label:"晨星三根"}],
+  badges:[{i:0,n:1,cls:"target"},{i:4,n:2,place:"bottom",cls:"stop"},{i:6,n:3,cls:"entry"}]
+};
+document.getElementById("threePriceChart").innerHTML = annoChartSVG(MORNING_STAR, 560, 330);
+
+var FAMILIES = [
+  {nm:"低檔反轉", eg:"例：晨星。吞噬、錘子、蜻蜓十字也用同一套定法。",
+   chart:MORNING_STAR,
+   rows:[["target","目標 90","往左找最近的壓力。圖中 ① 是下跌前的反彈高點 90，先用 90。頸線或 20MA 若低於 90，改用較低的那個價。"],
+         ["entry","進場：看 ③ 確認根","晨星三根完成後，下一根收盤 68 站上右邊長紅的高點 66 才買。R 先用觸發價 66 估。"],
+         ["stop","停損 50","② 星的最低點是 50，跌破 50 出場。停損離進場太遠時，等回測靠近星的上緣再進，或縮小部位。"]],
+   r:"圖例數字：進場 66、停損 50、目標 90，R ＝（90−66）÷（66−50）＝ <b>1.5</b>。"},
+  {nm:"高檔反轉", eg:"例：黃昏之星。吊人、流星、墓碑十字出現時，先找減碼價。",
+   chart:{name:"高檔黃昏之星：標出星的高點、確認根與前整理區",
+     candles:[[34,38,32,36,1],[36,40,34,38,1],[38,52,36,50,1],[50,66,48,64,0],
+              [68,72,66,70,0],[66,68,50,52,0],[52,54,42,44,0]],
+     vol:[50,55,70,90,45,120,110],
+     levels:[{v:72,label:"失效72",cls:"target"},{v:50,label:"減碼觸發50",cls:"stop"},
+             {v:38,label:"支撐38",cls:"entry"}],
+     zones:[{i0:0,i1:1,label:"③ 前整理區"}],
+     badges:[{i:4,n:1,cls:"target"},{i:6,n:2,place:"bottom",cls:"stop"}]},
+   rows:[["target","失效 72","收盤站上 ① 星的高點 72，警訊解除，持股續抱。"],
+         ["stop","減碼：看 ② 確認根","右邊長綠完成後，下一根收盤 44 跌破右邊低點 50 才減碼。觸發價先寫 50。"],
+         ["entry","支撐 38","往下跌先看 ③ 前整理區上緣 38。20MA 或頸線若在 38 上方，先看較高的那道。跌到支撐守住，停止減碼。"]],
+   r:"這一組處理持股。想做空的人另外算進場、停損、目標，不要直接拿減碼價當空單進場價。"},
+  {nm:"突破頸線", eg:"例：箱型突破。W 底、三川突破頸線時，量法相同。",
+   chart:{name:"箱型突破：整理區高度投影與前高比較，標出突破根與回測根",
+     candles:[[62,70,60,64,1],[64,65,56,58,1],[58,62,54,60,0],[60,61,52,54,0],
+              [54,60,53,58,0],[58,62,55,56,0],[57,68,56,66,0],[66,67,61,64,0],
+              [64,70,63,68,0]],
+     vol:[80,60,45,40,42,38,140,70,95],
+     levels:[{v:72,label:"",cls:"candidate"},{v:70,label:"目標70",cls:"target"},
+             {v:64,label:"進場64",cls:"entry"},{v:62,label:"",cls:"entry"},
+             {v:60,label:"停損60",cls:"stop"},{v:52,label:"",cls:"candidate"}],
+     zones:[{i0:2,i1:5,label:"② 整理區 52–62"}],
+     badges:[{i:0,n:1,cls:"target"},{i:6,n:3,cls:"entry"},{i:7,n:4,place:"bottom",cls:"entry"}],
+     brackets:[{v0:52,v1:62,label:"H=10"},{v0:62,v1:72,label:"+H",cls:"target"}],
+     notes:[{i:8,v:73.4,text:"投影72",cls:"mut",anchor:"end"},
+            {i:5,v:63.8,text:"頸線62",cls:"entry",anchor:"end"}]},
+   rows:[["target","目標 70：投影和前高比一比","先量 ② 整理區：上緣 62 減下緣 52，高度 H ＝ 10。把 H 疊到頸線上，62＋10 ＝ 72，得到投影價。再看 ① 前高 70。兩個數字比一比，目標先用較低的 70。"],
+         ["entry","進場：③ 突破根、④ 回測根","③ 收盤 66 站上頸線 62，量也放大，突破成立。圖例等 ④ 回測根低點 61、收盤 64 守住頸線才買，進場價用 64。"],
+         ["stop","停損 60","收盤跌破 60 出場。60 放在頸線下方，給回測留一點空間。價格跌回整理區裡面，這次突破失敗。"]],
+   r:"圖例數字：進場 64、停損 60、目標 70，R ＝（70−64）÷（64−60）＝ <b>1.5</b>。"},
+  {nm:"順勢回檔", eg:"例：回檔守均線。低點墊高、站上短均線也歸這一組。",
+   chart:{name:"順勢回檔：標出前高、回檔低點與進場根",
+     candles:[[40,48,38,46,1],[46,58,44,56,1],[56,68,54,66,1],[66,78,64,76,1],
+              [76,84,74,82,0],[82,83,74,76,0],[76,77,68,70,0],[70,74,69,73,0],
+              [73,80,72,79,0]],
+     vol:[60,65,70,80,95,55,40,45,100],
+     levels:[{v:84,label:"目標84",cls:"target"},{v:74,label:"進場觸發74",cls:"entry"},
+             {v:68,label:"停損68",cls:"stop"}],
+     ma:[{values:[42,48,54,60,65,67,68,68,69],label:"20MA",cls:"ma20"}],
+     zones:[{i0:5,i1:7,label:"回檔"}],
+     badges:[{i:4,n:1,cls:"target"},{i:6,n:2,place:"bottom",cls:"stop"},{i:8,n:3,cls:"entry"}]},
+   rows:[["target","目標 84","① 前一波高點是 84，先用 84。60MA 或 120MA 若低於 84，改用均線價。"],
+         ["entry","進場：看 ③ 長紅","回檔量縮，② 低點 68 守在 20MA 附近。③ 長紅收盤 79 站上止跌根高點 74 才買，觸發價 74。"],
+         ["stop","停損 68","跌破 ② 回檔低點 68 出場。20MA 也在 68 附近，兩個一起失守，回檔就變成轉弱。"]],
+   r:"圖例數字：進場 74、停損 68、目標 84，R ＝（84−74）÷（74−68）≈ <b>1.7</b>。R 不到 1.5 時，等回檔更深，或放棄這次。"},
+  {nm:"延續型態", eg:"例：上升三法。三兵、跳空並列出現時，目標用同一種量法。",
+   chart:{name:"上升三法：第一根長紅高度向上投影，標出整理區與突破根",
+     candles:[[34,42,32,40,1],[40,64,38,62,0],[60,62,54,56,0],[56,58,50,52,0],
+              [52,55,50,54,0],[56,70,55,68,0],[68,78,66,76,0]],
+     vol:[55,120,45,40,42,130,100],
+     levels:[{v:86,label:"目標86",cls:"target"},{v:62,label:"進場觸發62",cls:"entry"},
+             {v:50,label:"停損50",cls:"stop"}],
+     zones:[{i0:2,i1:4,label:"② 整理區 50–62"}],
+     badges:[{i:1,n:1,cls:"target"},{i:5,n:3,cls:"entry"}],
+     brackets:[{v0:38,v1:62,label:"H=24"},{v0:62,v1:86,label:"+H",cls:"target"}]},
+   rows:[["target","目標 86：量第一根長紅","① 第一根長紅從低點 38 漲到收盤 62，高度 H ＝ 24。把 H 疊在整理上緣 62 上，62＋24 ＝ 86。左邊有前高低於 86 時，先用前高。"],
+         ["entry","進場：看 ③ 突破根","③ 收盤 68 站上整理上緣 62，延續成立。觸發價 62。收盤離 62 太遠時等回測上緣守住再買，追價前先重算 R。"],
+         ["stop","停損 50","跌破 ② 整理低點 50 出場。整理區被跌破，這次延續失敗。"]],
+   r:"用觸發價估：進場 62、停損 50、目標 86，R ＝ <b>2.0</b>。實際買在突破根收盤 68，R 降到 1.0，部位要縮小，或等回測。"},
+  {nm:"過熱型態", eg:"例：向上三空。垂直噴出、爆量長上影也歸這一組。",
+   chart:{name:"向上三空：三個缺口與移動停損位置",
+     candles:[[30,40,28,38,0],[46,56,44,54,0],[62,72,60,70,0],[78,92,76,84,0]],
+     vol:[70,95,120,150],
+     levels:[{v:76,label:"移動停損76",cls:"stop"}],
+     ma:[{values:[34,44,54,64],label:"5MA",cls:"ma5"}],
+     notes:[{i:0.5,v:42,text:"窗",cls:"mut"},{i:1.5,v:58,text:"窗",cls:"mut"},
+            {i:2.5,v:73,text:"窗",cls:"mut"}],
+     pills:[{i:3,text:"現在這根",cls:"wait"}]},
+   rows:[["neutral","目標：先空著","上方找不到前高或頸線可以量，目標欄先空著。"],
+         ["neutral","進場：現在這根不買","等價格回檔到均線附近、量縮築底，再用「順勢回檔」的方法重算三個價。"],
+         ["stop","停損 76（有持股）","停損先放最後一個缺口下緣 76，收盤跌破先減碼。5MA 跟上來之後，停損改守 5MA。"]],
+   r:"目標量不出來，R 也算不出來。這一組的處理方式：新資金等回檔，持股守移動停損。"}
+];
+var familyTabs = document.getElementById("familyTabs");
+var familyPanel = document.getElementById("familyPanel");
+familyTabs.innerHTML = FAMILIES.map(function(f, i){
+  return '<button type="button" role="tab" data-family="' + i + '" aria-selected="' + (i === 0) + '">' + f.nm + "</button>";
+}).join("");
+function renderFamily(i){
+  var f = FAMILIES[i];
+  familyTabs.querySelectorAll("button").forEach(function(b, bi){
+    b.setAttribute("aria-selected", bi === i ? "true" : "false");
+  });
+  familyPanel.innerHTML = '<div class="family-main"><div><div class="anno-chart">' +
+    annoChartSVG(f.chart, 560, 340) + '</div><p class="chart-note">圖中價格為示意，單位：元。編號對應右邊說明。</p></div>' +
+    '<div><div class="family-name">' + f.nm + '</div><p class="family-eg">' + f.eg + "</p>" +
+    '<div class="family-rows">' + f.rows.map(function(r){
+      return '<div class="tp-row"><span class="tp-dot ' + r[0] + '"></span><div><b>' + r[1] +
+             "</b><p>" + r[2] + "</p></div></div>";
+    }).join("") + '</div><div class="family-r">' + f.r + "</div></div></div>";
+  wrapTerms(familyPanel);
+}
+familyTabs.querySelectorAll("button").forEach(function(b){
+  b.addEventListener("click", function(){ renderFamily(+b.getAttribute("data-family")); });
+});
+renderFamily(0);
+
+/* ---------- exit + verdict diagrams ---------- */
+var EXITS = [
+  {t:"失效出場", chart:{name:"失效出場：收盤跌破停損價",
+     candles:[[50,56,48,54,1],[54,68,53,66,0],[66,74,64,72,0],[72,73,62,64,0],[64,65,52,54,0]],
+     levels:[{v:66,label:"進場66",cls:"entry"},{v:58,label:"停損58",cls:"stop"}],
+     pills:[{i:1,text:"進場根"},{i:4,text:"出場根",place:"bottom",cls:"stop"}]},
+   p:"收盤跌破停損 58，當天出場。圖中最後一根收 54。不要等反彈，也不要攤平加碼。"},
+  {t:"到目標減碼", chart:{name:"到目標減碼：先賣一半，剩下守移動停損",
+     candles:[[54,62,52,60,1],[60,70,58,68,0],[68,78,66,76,0],[76,85,74,84,0],[84,85,75,77,0]],
+     levels:[{v:84,label:"目標84",cls:"target"},{v:72,label:"移動停損72",cls:"stop"}],
+     pills:[{i:3,text:"到目標",cls:"target"}]},
+   p:"價格到目標 84，先賣一半。剩下一半把停損墊到 72，跌破 72 再出清。"},
+  {t:"時間出場", chart:{name:"時間出場：進場後橫盤推不動",
+     candles:[[52,60,50,58,1],[58,68,57,66,0],[66,69,63,65,0],[65,68,62,64,0],
+              [64,67,61,63,0],[63,65,58,60,0]],
+     vol:[60,110,55,45,38,50],
+     levels:[{v:66,label:"進場66",cls:"entry"}],
+     zones:[{i0:2,i1:4,label:"橫盤三根"}],
+     pills:[{i:1,text:"進場根"},{i:5,text:"出場",place:"bottom",cls:"stop"}]},
+   p:"進場後 3–5 根還站不回進場價上方，量也縮下來，先出場。圖中橫盤三根後收 60，離場等下一次機會。"},
+  {t:"移動停損", chart:{name:"移動停損：停損跟著低點墊高",
+     candles:[[46,54,44,52,0],[52,62,50,60,0],[60,70,58,68,0],[68,78,66,76,0],[76,84,74,82,0]],
+     stepLine:{points:[[0,44],[1,52],[2,60],[3,68],[4,76]],label:"停損跟著墊高",cls:"stop"}},
+   p:"每漲一段，停損移到最近低點下方。圖中停損從 44 墊到 76。加碼等回檔守住再說，新停損要比舊停損更靠近現價。"}
+];
+document.getElementById("exitGrid").innerHTML = EXITS.map(function(e){
+  return '<div class="exit-card"><b>' + e.t + '</b><div class="anno-chart">' +
+         annoChartSVG(e.chart, 420, 250) + "</div><p>" + e.p + "</p></div>";
+}).join("");
+
+var VERDICTS = [
+  {t:"進場", cls:"v-go", chart:{name:"結論進場：確認根收盤站上觸發價",
+     candles:[[54,62,52,60,0],[60,61,54,56,0],[56,68,55,66,0]],
+     levels:[{v:70,label:"目標70",cls:"target"},{v:62,label:"觸發62",cls:"entry"},
+             {v:58,label:"停損58",cls:"stop"}],
+     pills:[{i:2,text:"進場根"}]},
+   p:"三個價都定得出來，R ≥ 1.5，股數也算好。照計畫買。"},
+  {t:"等觸發", cls:"v-wait", chart:{name:"結論等觸發：價格還在觸發價下方",
+     candles:[[54,60,52,58,0],[58,61,55,57,0],[57,62,54,59,0],[59,68,58,66,2]],
+     levels:[{v:62,label:"觸發62",cls:"entry"},{v:54,label:"停損54",cls:"stop"}],
+     pills:[{i:3,text:"等這根收盤",cls:"wait"}]},
+   p:"寫下觸發價和期限。例：3 天內收盤站上 62 才買，逾期刪掉計畫。"},
+  {t:"放棄", cls:"v-no", chart:{name:"結論放棄：上方空間小，下方風險大",
+     candles:[[58,66,56,64,0],[64,69,62,67,0]],
+     levels:[{v:70,label:"目標70",cls:"target"},{v:56,label:"停損56",cls:"stop"}],
+     brackets:[{v0:67,v1:70,label:"空間3",cls:"target"},{v0:56,v1:67,label:"風險11"}],
+     pills:[{i:1,text:"現在這根",cls:"wait"}]},
+   p:"上方只剩 3 元空間，下方風險 11 元，R 太差。寫下放棄理由，換下一檔。"},
+  {t:"出場／減碼", cls:"v-out", chart:{name:"結論出場減碼：價格到達目標",
+     candles:[[58,66,56,64,0],[64,74,62,72,0],[72,84,70,83,0]],
+     levels:[{v:84,label:"目標84",cls:"target"},{v:58,label:"停損58",cls:"stop"}],
+     pills:[{i:2,text:"減碼",cls:"target"}]},
+   p:"跌破停損、到目標、時間到，哪一個先發生就先執行。圖中到 84 先減碼。"}
+];
+document.getElementById("verdictStrip").innerHTML = VERDICTS.map(function(v){
+  return '<div class="' + v.cls + '"><b>' + v.t + '</b><div class="anno-chart">' +
+         annoChartSVG(v.chart, 420, 250) + "</div><p>" + v.p + "</p></div>";
+}).join("");
+
 /* ---------- atlas ---------- */
 var LADDER = [
-  {t:"強晨星", d:"收過左邊開盤", candles:[[60,62,32,34,0],[26,32,18,28,0],[34,70,32,68,0]]},
-  {t:"弱版晨星", d:"收過中點、未過開盤", candles:[[60,62,32,34,0],[26,32,18,28,0],[34,56,32,54,0]]},
-  {t:"未完成", d:"連中點都沒收過", candles:[[60,62,32,34,0],[26,32,18,28,0],[34,44,32,42,0]]}
+  {t:"強晨星", d:"右邊收 68，收過開盤 60", candles:[[60,62,32,34,0],[26,32,18,28,0],[34,70,32,68,0]]},
+  {t:"弱版晨星", d:"右邊收 54，收過中點 47", candles:[[60,62,32,34,0],[26,32,18,28,0],[34,56,32,54,0]]},
+  {t:"未完成", d:"右邊收 42，沒收過中點 47", candles:[[60,62,32,34,0],[26,32,18,28,0],[34,44,32,42,0]]}
 ];
 function ladderHTML(){
   var items = LADDER.map(function(it){
     return '<div class="ladder-item">' +
-      chartSVG({name:it.t, candles:it.candles, ref:[{v:60,label:"開盤"},{v:47,label:"中點"}]}, 200, 150) +
+      chartSVG({name:it.t, candles:it.candles, ref:[{v:60,label:"開盤60"},{v:47,label:"中點47"}]}, 200, 150) +
       '<div class="ladder-t">' + it.t + '</div><div class="ladder-d">' + it.d + '</div></div>';
   }).join("");
   return '<div class="ladder"><div class="ladder-title">晨星的右邊長紅，收多高才算數？</div>' +
-    '<p class="ladder-sub">看它收回左邊長綠 K 實體的多少。虛線是左邊的開盤價與實體中點：收過開盤最強，收過中點還是晨星（力道打折、等隔天確認），連中點都沒收過就不算。</p>' +
+    '<p class="ladder-sub">看右邊長紅收回左邊長綠實體的多少。圖中虛線是左邊開盤 60 和實體中點 47：收過 60 最強，收過 47 晨星成立、力道較弱，連 47 都沒收過就不成立。</p>' +
     '<div class="ladder-grid">' + items + '</div></div>';
+}
+/* Contrast groups: mirror / strength counterparts always share one row
+   (stacked inside the same group box on narrow screens), never split
+   across rows by the column count. */
+var GROUPS = [
+  [ {label:"買盤贏 <span class=\"vs\">↔</span> 賣壓贏", ids:["changhong","changlu"]},
+    {label:"下影在低檔 <span class=\"vs\">↔</span> 上影在高檔", ids:["chuizi","liuxing"]},
+    {label:"多空打平 <span class=\"vs\">↔</span> 力道衰減", ids:["shizi","fangchui"]} ],
+  [ {label:"低檔接管 <span class=\"vs\">↔</span> 高檔接管", ids:["duotou","kongtou"]},
+    {label:"收過中點往上 <span class=\"vs\">↔</span> 跌破中點往下", ids:["shuguang","wuyun"]},
+    {label:"等方向 <span class=\"vs\">↔</span> 高檔轉弱", ids:["huaibao","tiaokong-shuangwu"]} ],
+  [ {label:"三次探底 <span class=\"vs\">↔</span> 三次衝高", ids:["sanchuan","sanshan"]},
+    {label:"晨星（低檔） <span class=\"vs\">↔</span> 黃昏之星（高檔）", ids:["chenxing","huanghun"]},
+    {label:"步步墊高 <span class=\"vs\">↔</span> 步步走低", ids:["sanbing","sanwuya"]},
+    {label:"休息後續漲 <span class=\"vs\">↔</span> 休息後續跌", ids:["sanfa-up","sanfa-down"]},
+    {label:"連跳空向上 <span class=\"vs\">↔</span> 連跳空向下", ids:["sankong-up","sankong-down"]} ],
+  [ {label:"低檔試買 <span class=\"vs\">↔</span> 高檔警訊", ids:["daochuizi","diaoren"]},
+    {label:"殺低被拉回 <span class=\"vs\">↔</span> 衝高被打回", ids:["qingting","mubei"]},
+    {label:"低點守住 <span class=\"vs\">↔</span> 高點過不去", ids:["niezi-di","niezi-ding"]},
+    {label:"跳空孤立在低檔 <span class=\"vs\">↔</span> 跳空孤立在高檔", ids:["qiying","daoxing"]},
+    {label:"築底拔起 <span class=\"vs\">↔</span> 盤頭崩下", ids:["taxing-di","taxing-ding"]} ],
+  [ {label:"晨星：收過中點 → 未收過 → 留長上影", ids:["chenxing-weak","chenxing-fail","chenxing-shadow"]},
+    {label:"黃昏之星：跌過中點 <span class=\"vs\">↔</span> 未跌過", ids:["huanghun-weak","huanghun-fail"]},
+    {label:"低檔反彈力道不足", ids:["jingnei","tunshi-weak"]},
+    {label:"高檔警訊未確認", ids:["liuxing-weak","wuyun-fail"]},
+    {label:"懷抱線之後", ids:["huaibao-break"]} ],
+  [ {label:"星是十字線：低檔 <span class=\"vs\">↔</span> 高檔", ids:["chenxing-shizi","huanghun-shizi"]},
+    {label:"跳空後並排：守住缺口 <span class=\"vs\">↔</span> 補不回缺口", ids:["tiaokong-binglie-up","tiaokong-binglie-down"]},
+    {label:"三兵衰竭的兩種長相", ids:["qianjin-shouzu","tingzhi-sanbing"]},
+    {label:"切入未過中點 <span class=\"vs\">↔</span> 多空停手等方向", ids:["qieru","shizi-huaibao"]} ]
+];
+function cardHTML(p){
+  return '<article class="card" id="p-' + p.id + '" data-signal="' + p.signal + '">' +
+    '<div class="card-top"><span class="nm">' + p.name + '</span>' +
+    '<span class="badge ' + p.signal + '">' + SIGNAL[p.signal].label + "</span></div>" +
+    (p.aka ? '<p class="aka">又稱：' + p.aka + "</p>" : "") +
+    chartSVG(p) +
+    '<p class="line">' + p.line + "</p>" +
+    '<p class="where">出現在 <b>' + p.where + "</b></p></article>";
 }
 var chaptersBox = document.getElementById("chapters");
 chaptersBox.innerHTML = CHAPTERS.map(function(ch, ci){
-  var cards = PATTERNS.filter(function(p){ return p.ch === ci; }).map(function(p){
-    return '<article class="card" id="p-' + p.id + '" data-signal="' + p.signal + '">' +
-      '<div class="card-top"><span class="nm">' + p.name + '</span>' +
-      '<span class="badge ' + p.signal + '">' + SIGNAL[p.signal].label + "</span></div>" +
-      (p.aka ? '<p class="aka">又稱：' + p.aka + "</p>" : "") +
-      chartSVG(p) +
-      '<p class="line">' + p.line + "</p>" +
-      '<p class="where">出現在 <b>' + p.where + "</b></p></article>";
+  var groups = GROUPS[ci].map(function(g){
+    return '<div class="pair-group"><p class="pair-label">' + g.label + "</p>" +
+      '<div class="group-cards" style="--cols:' + g.ids.length + '">' +
+      g.ids.map(function(id){ return cardHTML(byId(id)); }).join("") +
+      "</div></div>";
   }).join("");
   return '<div class="chapter" data-chapter="' + ci + '"><h3>' + ch.title + "</h3>" +
-         '<p class="csub">' + ch.sub + "</p>" + (ci === 4 ? ladderHTML() : "") +
-         '<div class="grid">' + cards + "</div></div>";
+         '<p class="csub">' + ch.sub + "</p>" + (ci === 4 ? ladderHTML() : "") + groups + "</div>";
 }).join("");
 
 /* ---------- filter ---------- */
@@ -1792,6 +2589,12 @@ function applyFilter(f){
     var show = f === "all" || card.getAttribute("data-signal") === f;
     card.style.display = show ? "" : "none";
     if (show) shown++;
+  });
+  document.querySelectorAll(".pair-group").forEach(function(g){
+    var visible = 0;
+    g.querySelectorAll(".card").forEach(function(c){ if (c.style.display !== "none") visible++; });
+    g.style.display = visible ? "" : "none";
+    if (visible) g.querySelector(".group-cards").style.setProperty("--cols", visible);
   });
   document.querySelectorAll(".chapter").forEach(function(ch){
     var any = false;
@@ -1821,43 +2624,43 @@ function caseCandles(closes, overrides, volBase){
 }
 var CASES = [
   {id:"case-range", name:"盤整十字線", signal:"wait", zone:[20,23], level:54, levelLabel:"區間上緣",
-   line:"價格卡在區間、均線糾結，十字線沒有方向。收盤突破區間上緣才轉強，跌破下緣才轉弱。",
+   line:"價格在區間裡面，均線糾結，十字線沒有方向。收盤突破區間上緣才轉強，跌破下緣才轉弱。",
    candles:caseCandles([52,54,51,53,50,52,54,51,53,50,52,54,51,53,52,50,53,51,52,54,51,53,52,52],
      {23:[52,56,48,52,42]}, 48)},
   {id:"case-weak-star", name:"長上影弱勢晨星", signal:"wait", zone:[21,23], level:66, levelLabel:"影線高點",
-   line:"星出現了，但右邊長上影、收盤沒收過左邊中點，還沒確認。下一根收盤站上影線高點才成立，跌破星的低點就失效。",
+   line:"星出現了，右邊留長上影，收盤沒收過左邊中點。下一根收盤站上影線高點才成立，跌破星的低點就失效。",
    candles:caseCandles([86,84,82,83,80,78,79,76,74,75,72,70,71,68,66,67,64,62,60,58,56,46,44,50],
      {21:[58,60,44,46,125],22:[42,48,36,44,70],23:[46,66,44,50,95]})},
   {id:"case-engulf-up", name:"低檔多頭吞噬", signal:"up", zone:[21,23], level:70, levelLabel:"前高壓力",
-   line:"低檔長紅吞噬前兩根、站上均線且已收盤，偏多確認。跌回吞噬低點失效，上方前高先看壓力。",
+   line:"低檔長紅吞噬前兩根，收盤站上均線，偏多確認。跌回吞噬低點失效，上方前高先看壓力。",
    candles:caseCandles([78,76,74,75,72,70,71,68,66,67,64,62,63,60,58,59,56,54,56,58,57,55,56,66],
      {21:[58,60,53,55,70],22:[57,59,54,56,65],23:[54,68,52,66,135]})},
   {id:"case-engulf-down", name:"高檔空頭吞噬（黃燈）", signal:"wait", zone:[22,23], level:82, levelLabel:"型態高點",
-   line:"高檔吞噬是警訊，但均線還全部向上，先觀望不急著看空。下一根跌破型態低點才確認轉弱，站上高點則警訊解除。",
+   line:"高檔吞噬是警訊，均線還全部向上，先觀望。下一根跌破型態低點才確認轉弱，站上高點警訊解除。",
    candles:caseCandles([42,44,46,45,48,50,52,51,54,56,58,57,60,62,64,63,66,68,70,72,74,76,78,70],
      {22:[74,80,72,78,110],23:[80,82,68,70,145]})},
   {id:"case-triple-top", name:"三山跌破頸線", signal:"down", zone:[16,23], level:62, levelLabel:"頸線",
-   line:"三次衝高失敗、收盤跌破頸線，三山確認。之後反彈站不回頸線，弱勢更確定；站回頸線才算假跌破。",
+   line:"三次衝高失敗，收盤跌破頸線，三山確認。之後反彈站不回頸線，弱勢更確定。站回頸線，這次跌破就不成立。",
    candles:caseCandles([48,54,60,66,72,76,72,66,62,68,74,80,74,68,62,66,72,76,70,64,62,60,58,54],
      {5:[72,78,70,76,100],8:[66,68,60,62,70],11:[74,82,72,80,110],14:[68,70,60,62,70],17:[72,78,70,76,100],23:[58,60,52,54,130]})},
   {id:"case-rising-three", name:"上升三法突破", signal:"up", zone:[19,23], level:74, levelLabel:"整理高點",
-   line:"長紅後三根小綠整理不破底，最後長紅突破整理高點，休息結束續漲。跌回整理區下方才算失敗。",
+   line:"長紅後三根小綠整理，沒有跌破整理低點，最後長紅突破整理高點，續漲。跌回整理區下方才算失敗。",
    candles:caseCandles([36,38,40,39,42,44,46,45,48,50,52,51,54,56,58,57,60,62,64,72,70,68,64,78],
      {19:[62,74,60,72,120],20:[70,72,66,68,55],21:[68,70,64,66,50],22:[66,68,60,64,48],23:[66,80,64,78,140]})},
   {id:"case-three-gaps", name:"向上三空後長上影", signal:"wait", zone:[20,23], level:91, levelLabel:"最後缺口下緣",
-   line:"連三次跳空後留長上影，過熱不追。收盤跌回缺口下緣開始降溫，續創新高則代表趨勢還沒停。",
+   line:"連三次跳空後留長上影，過熱，不要追。收盤跌回缺口下緣，過熱開始降溫。續創新高，趨勢還沒停。",
    candles:caseCandles([38,40,42,41,44,46,48,47,50,52,54,53,56,58,60,59,62,64,66,68,74,84,94,98],
      {19:[62,70,60,68,95],20:[72,76,71,74,110],21:[82,86,81,84,120],22:[92,96,91,94,130],23:[96,108,92,98,150]})},
   {id:"case-false-break", name:"假突破長上影", signal:"wait", zone:[22,23], level:80, levelLabel:"前高",
-   line:"盤中衝過前高、收盤又跌回來，是假突破警訊。下一根收盤站上影線高點才翻多，跌破型態低點轉弱。",
+   line:"盤中衝過前高，收盤又跌回來，屬於假突破。下一根收盤站上影線高點才翻多，跌破型態低點轉弱。",
    candles:caseCandles([50,52,54,53,56,58,57,60,62,61,64,66,65,68,70,69,72,74,73,76,78,77,80,76],
      {22:[76,82,74,80,105],23:[81,90,74,76,150]})},
   {id:"case-falling-three", name:"下降三法跌破", signal:"down", zone:[19,23], level:50, levelLabel:"整理低點",
-   line:"長綠後三根小紅反彈不過高，最後長綠跌破整理低點，休息結束續跌。站回整理區上方才算失敗。",
+   line:"長綠後三根小紅反彈，漲不過整理高點，最後長綠跌破整理低點，續跌。站回整理區上方才算失敗。",
    candles:caseCandles([88,86,84,85,82,80,81,78,76,77,74,72,73,70,68,69,66,64,62,52,54,56,58,44],
      {19:[64,66,50,52,125],20:[52,56,50,54,55],21:[54,58,52,56,50],22:[56,60,54,58,48],23:[56,58,42,44,135]})},
   {id:"case-hammer-confirm", name:"錘子線＋確認", signal:"up", zone:[21,23], level:58, levelLabel:"錘子高點",
-   line:"低檔錘子線之後，收盤站上錘子高點，反彈確認。跌破錘子的長下影低點，這次止跌就失敗。",
+   line:"低檔錘子線之後，收盤站上錘子高點，反彈確認。跌破錘子的長下影低點，這次止跌失敗。",
    candles:caseCandles([84,82,80,81,78,76,77,74,72,73,70,68,69,66,64,65,62,60,58,56,54,54,58,66],
      {21:[56,58,38,54,95],22:[55,62,53,58,80],23:[59,68,57,66,125]})}
 ];
@@ -1901,7 +2704,6 @@ function caseSVG(c, reveal){
   if (c.level != null){
     var ly = Y(c.level).toFixed(1);
     s += '<line class="level-line" x1="' + padX + '" x2="' + (w - padX) + '" y1="' + ly + '" y2="' + ly + '"/>';
-    if (reveal) s += '<text class="level-text" x="' + (w - padX) + '" y="' + (ly - 6) + '" text-anchor="end">' + c.levelLabel + "</text>";
   }
   cs.forEach(function(k, i){
     var up = k[3] >= k[0], cls = up ? "up" : "down";
@@ -1911,79 +2713,381 @@ function caseSVG(c, reveal){
     s += '<rect class="c-' + cls + '" x="' + (X(i) - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) +
          '" width="' + bw.toFixed(1) + '" height="' + Math.max(bot - top, 2.5).toFixed(1) + '" rx="2"/>';
   });
+  if (reveal && c.level != null)
+    s += '<text class="level-text" x="' + (w - padX) + '" y="' + (Y(c.level) - 6).toFixed(1) + '" text-anchor="end">' + c.levelLabel + "</text>";
   s += "</svg>";
   return s;
 }
 
-/* ---------- quiz ---------- */
-var quizChart = document.getElementById("quizChart");
-var quizWhere = document.getElementById("quizWhere");
-var quizVerdict = document.getElementById("quizVerdict");
-var quizDetail = document.getElementById("quizDetail");
-var quizNext = document.getElementById("quizNext");
-var quizQuestion = document.getElementById("quizQuestion");
-var caseLegend = document.getElementById("caseLegend");
-var answerBtns = document.querySelectorAll(".quiz-btns button");
-var modeBtns = document.querySelectorAll(".quiz-mode button");
-var quizMode = "basic";
-var current = null, lastId = null, right = 0, total = 0, streak = 0;
-
-function newQuestion(){
-  var source = quizMode === "case" ? CASES : PATTERNS;
-  var pool = source.filter(function(p){ return p.id !== lastId; });
-  current = pool[Math.floor(Math.random() * pool.length)];
-  lastId = current.id;
-  if (quizMode === "case"){
-    quizChart.innerHTML = caseSVG(current, false);
-    quizQuestion.textContent = "這段走勢現在偏向？";
-    quizWhere.textContent = "日 K · 已收盤 · 先看位置與均線，再看最後幾根";
-    caseLegend.classList.add("show");
-  } else {
-    quizChart.innerHTML = chartSVG(current, 360, 210);
-    quizQuestion.textContent = "這張圖的訊號是？";
-    quizWhere.textContent = "提示：這個型態出現在" + current.where;
-    caseLegend.classList.remove("show");
+/* ---------- quizzes: 習題 (patterns) and 演練題 (cases) ----------
+   答錯的題目權重拉高、之後更常出現（Leitner 式分箱）：
+   答錯 → box 0（權重 6）；答對 → box +1（權重 3 → 1.2 → 0.5）。
+   紀錄存 sessionStorage，同一分頁重新整理不會歸零。 */
+var FB_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg>';
+var FB_BAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function makeQuiz(sectionId, source, isCase){
+  var root = document.getElementById(sectionId);
+  var chart = root.querySelector(".quiz-chart");
+  var where = root.querySelector(".quiz-where");
+  var verdict = root.querySelector(".quiz-verdict");
+  var detail = root.querySelector(".quiz-detail");
+  var feedback = root.querySelector(".quiz-feedback");
+  var fbIcon = root.querySelector(".fb-icon");
+  var reviewTag = root.querySelector(".review-tag");
+  var next = root.querySelector(".quiz-next");
+  var question = root.querySelector(".quiz-question");
+  var btns = root.querySelectorAll(".quiz-btns button");
+  var storeKey = "sakata-quiz-" + sectionId;
+  var state = {items: {}, right: 0, total: 0, streak: 0};
+  try {
+    var raw = sessionStorage.getItem(storeKey);
+    if (raw){
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.items) state = parsed;
+    }
+  } catch (e) { /* sessionStorage 不可用時退回記憶體紀錄 */ }
+  function save(){
+    try { sessionStorage.setItem(storeKey, JSON.stringify(state)); } catch (e) {}
   }
-  quizVerdict.textContent = "";
-  quizDetail.textContent = "";
-  quizNext.classList.remove("show");
-  answerBtns.forEach(function(b){
-    b.disabled = false;
-    b.classList.remove("correct", "wrong");
-  });
-}
-modeBtns.forEach(function(b){
-  b.addEventListener("click", function(){
-    quizMode = b.getAttribute("data-mode");
-    modeBtns.forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-    lastId = null;
-    newQuestion();
-  });
-});
-answerBtns.forEach(function(b){
-  b.addEventListener("click", function(){
-    if (!current) return;
-    var ans = b.getAttribute("data-answer");
-    var ok = ans === current.signal;
-    total++; if (ok){ right++; streak++; } else { streak = 0; }
-    document.getElementById("scoreRight").textContent = right;
-    document.getElementById("scoreTotal").textContent = total;
-    document.getElementById("scoreStreak").textContent = streak;
-    answerBtns.forEach(function(x){
+  function weightOf(item){
+    var rec = state.items[item.id];
+    if (!rec) return 1.6; /* 沒出過的題目優先露面 */
+    return [6, 3, 1.2, 0.5][Math.min(3, rec.box || 0)];
+  }
+  function weakCount(){
+    var n = 0;
+    for (var id in state.items){
+      var rec = state.items[id];
+      if (rec.wrong > 0 && (rec.box || 0) <= 1) n++;
+    }
+    return n;
+  }
+  function renderScore(){
+    root.querySelector(".s-right").textContent = state.right;
+    root.querySelector(".s-total").textContent = state.total;
+    root.querySelector(".s-streak").textContent = state.streak;
+    var weak = weakCount();
+    root.querySelector(".s-weak").textContent = weak;
+    root.querySelector(".s-weak-wrap").hidden = weak === 0;
+  }
+  var current = null, lastId = null, answered = false;
+  function pick(){
+    var pool = source.filter(function(item){ return item.id !== lastId; });
+    if (!pool.length) pool = source;
+    var totalW = 0;
+    pool.forEach(function(item){ totalW += weightOf(item); });
+    var r = Math.random() * totalW;
+    for (var i = 0; i < pool.length; i++){
+      r -= weightOf(pool[i]);
+      if (r <= 0) return pool[i];
+    }
+    return pool[pool.length - 1];
+  }
+  function newQuestion(){
+    current = pick();
+    lastId = current.id;
+    answered = false;
+    if (isCase){
+      chart.innerHTML = caseSVG(current, false);
+      question.textContent = "這段走勢現在偏向？";
+      where.textContent = "日 K · 已收盤 · 先看位置和均線，再看最後幾根";
+    } else {
+      chart.innerHTML = chartSVG(current, 360, 210);
+      question.textContent = "這張圖的訊號是？";
+      where.textContent = "提示：這個型態出現在" + current.where;
+    }
+    var rec = state.items[current.id];
+    reviewTag.hidden = !(rec && rec.wrong > 0 && (rec.box || 0) <= 1);
+    verdict.textContent = ""; detail.textContent = "";
+    feedback.className = "quiz-feedback";
+    fbIcon.innerHTML = "";
+    next.classList.remove("show");
+    btns.forEach(function(b){ b.disabled = false; b.classList.remove("correct", "wrong"); });
+  }
+  function answer(b){
+    if (!current || answered) return;
+    answered = true;
+    var ok = b.getAttribute("data-answer") === current.signal;
+    var rec = state.items[current.id] || {seen: 0, right: 0, wrong: 0, box: 1};
+    rec.seen++;
+    if (ok){
+      rec.right++; rec.box = Math.min(3, (rec.box || 0) + 1);
+      state.right++; state.streak++;
+    } else {
+      rec.wrong++; rec.box = 0; /* 答錯：之後高頻重現，直到連續答對爬回來 */
+      state.streak = 0;
+    }
+    state.items[current.id] = rec;
+    state.total++;
+    save(); renderScore();
+    btns.forEach(function(x){
       x.disabled = true;
       if (x.getAttribute("data-answer") === current.signal) x.classList.add("correct");
       else if (x === b) x.classList.add("wrong");
     });
-    if (quizMode === "case") quizChart.innerHTML = caseSVG(current, true);
-    quizVerdict.textContent = ok ? "答對了！" : "差一點——正確答案是「" + SIGNAL[current.signal].label.slice(2) + "」";
-    quizVerdict.style.color = ok ? "var(--down)" : "var(--up)";
-    quizDetail.textContent = "這是「" + current.name + (current.aka ? "（" + current.aka + "）" : "") + "」：" + current.line;
-    quizNext.classList.add("show");
-    quizNext.focus();
+    if (isCase) chart.innerHTML = caseSVG(current, true);
+    feedback.className = "quiz-feedback " + (ok ? "ok" : "bad");
+    fbIcon.innerHTML = ok ? FB_OK : FB_BAD;
+    verdict.textContent = ok ? "答對了"
+      : "答錯了，正確答案是「" + SIGNAL[current.signal].label.slice(2) + "」";
+    detail.textContent = "這是「" + current.name + (current.aka ? "（" + current.aka + "）" : "") + "」：" + current.line;
+    next.classList.add("show");
+    /* 不 focus 下一題按鈕，避免畫面被捲動；版面高度已預留，不跳版 */
+  }
+  btns.forEach(function(b){
+    b.addEventListener("click", function(){ answer(b); });
   });
-});
-quizNext.addEventListener("click", newQuestion);
-newQuestion();
+  next.addEventListener("click", newQuestion);
+  root.querySelector(".quiz-reset").addEventListener("click", function(){
+    state = {items: {}, right: 0, total: 0, streak: 0};
+    try { sessionStorage.removeItem(storeKey); } catch (e) {}
+    lastId = null;
+    renderScore(); newQuestion();
+  });
+  /* 鍵盤作答：習題在畫面內時，1/2/3 作答、Enter 下一題 */
+  document.addEventListener("keydown", function(e){
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
+    var r = root.getBoundingClientRect();
+    /* 隱藏頁的 rect 為全 0，必須先排除，否則鍵盤會誤答另一頁的題目 */
+    if (r.height === 0 || r.bottom < 0 || r.top > window.innerHeight) return;
+    if (!answered && (e.key === "1" || e.key === "2" || e.key === "3")){
+      answer(btns[Number(e.key) - 1]);
+    } else if (answered && e.key === "Enter" && t !== next){
+      e.preventDefault();
+      newQuestion();
+    }
+  });
+  renderScore();
+  newQuestion();
+}
+makeQuiz("quiz", PATTERNS, false);
+makeQuiz("drill", CASES, true);
+wrapTerms(document.querySelector(".wrap"));
+</script>
+
+<script>
+(function(){
+  var root = document.documentElement;
+
+  /* popovers */
+  var pops = [
+    {btn: document.getElementById("chapterBtn"), pop: document.getElementById("chapterPop")},
+    {btn: document.getElementById("marketBtn"), pop: document.getElementById("marketPop")}
+  ];
+  function closePops(except){
+    pops.forEach(function(p){
+      if (p === except) return;
+      p.pop.classList.remove("show");
+      p.btn.setAttribute("aria-expanded", "false");
+    });
+  }
+  pops.forEach(function(p){
+    p.btn.addEventListener("click", function(e){
+      e.stopPropagation();
+      var open = p.pop.classList.contains("show");
+      closePops(p);
+      p.pop.classList.toggle("show", !open);
+      p.btn.setAttribute("aria-expanded", String(!open));
+    });
+    p.pop.addEventListener("click", function(e){
+      if (e.target.closest("a")) closePops(null);
+      e.stopPropagation();
+    });
+  });
+  document.addEventListener("click", function(){ closePops(null); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closePops(null); });
+
+  /* dark mode: follows system until toggled */
+  var themeBtn = document.getElementById("themeBtn");
+  var iconMoon = document.getElementById("themeIconMoon");
+  var iconSun = document.getElementById("themeIconSun");
+  var manualTheme = false;
+  function applyTheme(t){
+    root.dataset.theme = t;
+    var dark = t === "dark";
+    iconMoon.style.display = dark ? "none" : "";
+    iconSun.style.display = dark ? "" : "none";
+    themeBtn.setAttribute("aria-pressed", String(dark));
+    themeBtn.setAttribute("aria-label", dark ? "切換淺色模式" : "切換深色模式");
+  }
+  applyTheme(root.dataset.theme || "light");
+  themeBtn.addEventListener("click", function(){
+    manualTheme = true;
+    applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
+  });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(e){
+    if (!manualTheme) applyTheme(e.matches ? "dark" : "light");
+  });
+
+  /* market colour conventions */
+  var MARKETS = {
+    tw: {name: "台股", up: "紅", down: "綠"},
+    us: {name: "美股", up: "綠", down: "紅"},
+    jp: {name: "日股", up: "紅", down: "藍"},
+    kr: {name: "韓股", up: "紅", down: "藍"}
+  };
+  var marketBtn = document.getElementById("marketBtn");
+  function applyMarket(m){
+    var cfg = MARKETS[m];
+    root.dataset.market = m;
+    document.getElementById("marketName").textContent = cfg.name;
+    marketBtn.setAttribute("aria-label", "漲跌顏色：" + cfg.name);
+    document.getElementById("legendUp").textContent = cfg.up + " K ＝ 收盤比開盤高";
+    document.getElementById("legendDown").textContent = cfg.down + " K ＝ 收盤比開盤低";
+    document.getElementById("btnUp").textContent = cfg.up + " K（漲）";
+    document.getElementById("btnDown").textContent = cfg.down + " K（跌）";
+    document.getElementById("annoToggle").setAttribute("aria-label",
+      "切換" + cfg.up + " K 或" + cfg.down + " K");
+    document.querySelectorAll(".market-opt").forEach(function(o){
+      o.setAttribute("aria-checked", String(o.dataset.market === m));
+    });
+    syncColourWords(cfg);
+  }
+
+  /* 內文的紅／綠跟著市場換；紅三兵是型態專名，不換。
+     原文以台股用語為準，存下來每次從原文轉，避免來回切換出錯。 */
+  var colourOrig = new WeakMap();
+  function colourText(str, cfg){
+    return str
+      .replace(/紅三兵/g, "\u0001")
+      .replace(/紅/g, "\u0002")
+      .replace(/綠/g, cfg.down)
+      .replace(/\u0002/g, cfg.up)
+      .replace(/\u0001/g, "紅三兵");
+  }
+  function syncNode(node, cfg){
+    if (node.nodeType === 3){
+      if (!/[紅綠]/.test(node.nodeValue) && !colourOrig.has(node)) return;
+      if (!colourOrig.has(node)) colourOrig.set(node, node.nodeValue);
+      var next = colourText(colourOrig.get(node), cfg);
+      if (node.nodeValue !== next) node.nodeValue = next;
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    if (["legendUp","legendDown","btnUp","btnDown"].indexOf(node.id) >= 0) return;
+    if (node.hasAttribute && node.hasAttribute("aria-label")){
+      var key = node, orig = colourOrig.get(key);
+      if (orig === undefined && /[紅綠]/.test(node.getAttribute("aria-label"))){
+        orig = node.getAttribute("aria-label");
+        colourOrig.set(key, orig);
+      }
+      if (orig !== undefined) node.setAttribute("aria-label", colourText(orig, cfg));
+    }
+    node.childNodes.forEach(function(c){ syncNode(c, cfg); });
+  }
+  var currentCfg = MARKETS.tw;
+  function syncColourWords(cfg){
+    currentCfg = cfg;
+    syncNode(document.querySelector(".wrap"), cfg);
+  }
+  /* 之後動態渲染的內容（習題、型態面板）也同步 */
+  new MutationObserver(function(muts){
+    muts.forEach(function(mu){
+      mu.addedNodes.forEach(function(n){ syncNode(n, currentCfg); });
+    });
+  }).observe(document.querySelector(".wrap"), {childList: true, subtree: true});
+  document.querySelectorAll(".market-opt").forEach(function(o){
+    o.addEventListener("click", function(){
+      applyMarket(o.dataset.market);
+      closePops(null);
+    });
+  });
+
+  /* 兩頁切換：教學 / 實務，左上角 tab 切換；章節目錄可跨頁跳轉 */
+  var CHAPTERS = [
+    ["five","五法","teach"],["position","位置","teach"],["atlas","圖鑑","teach"],
+    ["confirm","確認與失效","teach"],["quiz","習題","teach"],
+    ["decision","三價","practice"],["buy","買點選擇","practice"],["signal","訊號篩選","practice"],
+    ["timeframes","週期","practice"],["limits","適用邊界","practice"],["drill","演練題","practice"]
+  ];
+  var CHAPTER_PAGE = {};
+  CHAPTERS.forEach(function(c){ CHAPTER_PAGE[c[0]] = c[2]; });
+  var seg1 = document.getElementById("segPart1");
+  var seg2 = document.getElementById("segPart2");
+  var chapterCur = document.getElementById("chapterCur");
+  var pageEls = {
+    teach: document.getElementById("pageTeach"),
+    practice: document.getElementById("pagePractice")
+  };
+  var currentPage = "teach";
+  var scrollPos = {teach: 0, practice: 0};
+  var ticking = false;
+  function spy(){
+    ticking = false;
+    var probe = 150, current = null;
+    CHAPTERS.forEach(function(c){
+      if (c[2] !== currentPage) return;
+      var el = document.getElementById(c[0]);
+      if (el && el.getBoundingClientRect().top <= probe) current = c;
+    });
+    chapterCur.textContent = current ? current[1] : "目錄";
+    document.querySelectorAll("#chapterPop a[data-sec]").forEach(function(a){
+      if (current && a.dataset.sec === current[0]) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+  }
+  function showPage(page, opts){
+    opts = opts || {};
+    if (page !== currentPage) scrollPos[currentPage] = window.scrollY;
+    currentPage = page;
+    pageEls.teach.hidden = page !== "teach";
+    pageEls.practice.hidden = page !== "practice";
+    seg1.setAttribute("aria-current", String(page === "teach"));
+    seg2.setAttribute("aria-current", String(page === "practice"));
+    var target = opts.section ? document.getElementById(opts.section) : null;
+    if (target){
+      /* 近距離平滑捲動，遠距離直接到位，不讓使用者等長途滑行 */
+      var far = Math.abs(target.getBoundingClientRect().top) > window.innerHeight * 1.5;
+      target.scrollIntoView({behavior: (opts.smooth && !far) ? "smooth" : "instant", block: "start"});
+    } else if (opts.restore){
+      window.scrollTo({top: scrollPos[page] || 0, behavior: "instant"});
+    } else {
+      window.scrollTo({top: 0, behavior: "instant"});
+    }
+    spy();
+  }
+  function setHash(h){
+    try { history.pushState(null, "", "#" + h); return true; }
+    catch (e) { location.hash = h; return false; } /* hashchange 會接手路由 */
+  }
+  function routeFromHash(){
+    var h = (location.hash || "").replace("#", "");
+    if (h === "practice" || h === "part2") showPage("practice");
+    else if (h === "teach" || h === "part1" || h === "") showPage("teach");
+    else if (CHAPTER_PAGE[h]) showPage(CHAPTER_PAGE[h], {section: h});
+    else if (document.getElementById(h)) showPage("teach", {section: h});
+  }
+  [[seg1, "teach"], [seg2, "practice"]].forEach(function(pair){
+    pair[0].addEventListener("click", function(e){
+      e.preventDefault();
+      var page = pair[1];
+      if (page === currentPage){
+        if (setHash(page)) window.scrollTo({top: 0, behavior: "smooth"});
+      } else if (setHash(page)){
+        showPage(page, {restore: true});
+      }
+    });
+  });
+  document.querySelectorAll("#chapterPop a[data-sec]").forEach(function(a){
+    a.addEventListener("click", function(e){
+      e.preventDefault();
+      var sec = a.dataset.sec;
+      if (setHash(sec)){
+        showPage(CHAPTER_PAGE[sec], {section: sec, smooth: CHAPTER_PAGE[sec] === currentPage});
+      }
+    });
+  });
+  window.addEventListener("hashchange", routeFromHash);
+  window.addEventListener("scroll", function(){
+    if (!ticking){ ticking = true; requestAnimationFrame(spy); }
+  }, {passive: true});
+  window.addEventListener("resize", spy);
+  routeFromHash();
+})();
 </script>
 </body>
 </html>
+
+<!-- sakatamethods v8 2026-12-16 -->
