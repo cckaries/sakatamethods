@@ -1,2 +1,3 @@
 # sakatamethods
-酒田戰法 / Sakata's Methods — Sakata candlestick methods, practical decision guide
+
+Sakata's Methods — 酒田戰法實戰決策指南
